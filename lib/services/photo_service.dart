@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/category_model.dart';
 import '../models/comment_model.dart';
+import '../models/critique_model.dart';
 import '../models/photo_model.dart';
 import '../utils/constants.dart';
 import 'api_service.dart';
@@ -118,6 +119,61 @@ class PhotoService {
     );
     final data = response['data'] as Map<String, dynamic>? ?? {};
     return int.tryParse(data['comments_count']?.toString() ?? '0') ?? 0;
+  }
+
+  /// Fetch critiques and aggregate pillar stats for a photo.
+  Future<Map<String, dynamic>> getCritiques(dynamic photoId) async {
+    final response = await apiService.get(
+      AppConstants.photoCritiques(photoId),
+      auth: true,
+    );
+    final data = response['data'] as Map<String, dynamic>? ?? {};
+    final rawCritiques = data['critiques'] as List<dynamic>? ?? [];
+    final rawStats = data['stats'] as Map<String, dynamic>? ?? {};
+    final List<CritiqueModel> critiques = rawCritiques
+        .map((item) => CritiqueModel.fromJson(item as Map<String, dynamic>))
+        .toList();
+    return {
+      'critiques': critiques,
+      'stats': CritiqueStats.fromJson(rawStats),
+    };
+  }
+
+  /// Submit a four-pillar critique.
+  Future<CritiqueModel> addCritique(
+    dynamic photoId,
+    CritiqueDraft draft,
+  ) async {
+    final response = await apiService.post(
+      AppConstants.photoCritiques(photoId),
+      body: draft.toJson(),
+      auth: true,
+    );
+    final data = response['data'] as Map<String, dynamic>? ?? {};
+    return CritiqueModel.fromJson(data);
+  }
+
+  /// Update the current user's critique.
+  Future<CritiqueModel> updateCritique(
+    dynamic photoId,
+    dynamic critiqueId,
+    CritiqueDraft draft,
+  ) async {
+    final response = await apiService.put(
+      AppConstants.photoCritique(photoId, critiqueId),
+      body: draft.toJson(),
+      auth: true,
+    );
+    final data = response['data'] as Map<String, dynamic>? ?? {};
+    return CritiqueModel.fromJson(data);
+  }
+
+  /// Delete a critique (author, photo owner, or admin).
+  Future<void> deleteCritique(dynamic photoId, dynamic critiqueId) async {
+    await apiService.delete(
+      AppConstants.photoCritique(photoId, critiqueId),
+      auth: true,
+    );
   }
 
   /// Upload a new photo with image file, title, category ID, and optional description.
