@@ -384,7 +384,20 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
           // 2. Creator Info Strip
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CreatorProfileScreen(
+                      identifier:
+                          photo.creator?.idUser ?? photo.idUser.toString(),
+                    ),
+                  ),
+                );
+              },
+              child: Row(
               children: [
                 Container(
                   width: 44,
@@ -457,6 +470,7 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
                     ),
                   ),
               ],
+              ),
             ),
           ),
 
