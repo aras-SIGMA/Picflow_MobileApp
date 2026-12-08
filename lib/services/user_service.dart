@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/creator_profile_model.dart';
+import '../models/dashboard_model.dart';
 import '../utils/constants.dart';
 import 'api_service.dart';
 
@@ -36,6 +37,16 @@ class UserService {
       'following_count':
           int.tryParse(data['following_count']?.toString() ?? '0') ?? 0,
     };
+  }
+
+  Future<DashboardModel> getDashboard({String period = '30d'}) async {
+    final response = await apiService.get(
+      AppConstants.dashboard,
+      queryParameters: {'period': period},
+      auth: true,
+    );
+    final data = response['data'] as Map<String, dynamic>? ?? {};
+    return DashboardModel.fromJson(data);
   }
 
   Future<Map<String, dynamic>> toggleFollow(String id) async {
