@@ -3,16 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picflow_mobile/main.dart';
 import 'package:picflow_mobile/models/category_model.dart';
+import 'package:picflow_mobile/models/comment_model.dart';
 import 'package:picflow_mobile/models/photo_model.dart';
 import 'package:picflow_mobile/models/user_model.dart';
 import 'package:picflow_mobile/providers/auth_provider.dart';
 import 'package:picflow_mobile/providers/categories_provider.dart';
+import 'package:picflow_mobile/providers/comments_provider.dart';
 import 'package:picflow_mobile/providers/feed_provider.dart';
 import 'package:picflow_mobile/providers/profile_provider.dart';
 import 'package:picflow_mobile/screens/photo_detail/photo_detail_screen.dart';
 import 'package:picflow_mobile/screens/profile/profile_screen.dart';
 import 'package:picflow_mobile/screens/upload/upload_photo_screen.dart';
 import 'package:picflow_mobile/services/api_exception.dart';
+import 'package:picflow_mobile/services/api_service.dart';
+import 'package:picflow_mobile/services/photo_service.dart';
+import 'package:picflow_mobile/services/storage_service.dart';
 import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
 
@@ -171,7 +176,12 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const ProviderScope(
+      ProviderScope(
+        overrides: [
+          commentsProvider(42).overrideWith(
+            (ref) => FakeCommentsNotifier(ref: ref),
+          ),
+        ],
         child: MaterialApp(
           home: PhotoDetailScreen(photoId: 42, initialPhoto: testPhoto),
         ),
@@ -510,4 +520,27 @@ class FakeFeedNotifier extends StateNotifier<FeedState>
 
   @override
   Future<void> toggleLike(dynamic photoId) async {}
+
+  @override
+  void syncLike(
+    dynamic photoId, {
+    required bool isLiked,
+    required int likesCount,
+  }) {}
+
+  @override
+  void syncCommentsCount(dynamic photoId, {required int count}) {}
+}
+
+class _EmptyCommentsPhotoService extends PhotoService {
+  _EmptyCommentsPhotoService()
+    : super(apiService: ApiService(storageService: StorageService()));
+
+  @override
+  Future<List<CommentModel>> getComments(dynamic photoId) async => const [];
+}
+
+class FakeCommentsNotifier extends CommentsNotifier {
+  FakeCommentsNotifier({required super.ref})
+    : super(photoService: _EmptyCommentsPhotoService(), photoId: 42);
 }

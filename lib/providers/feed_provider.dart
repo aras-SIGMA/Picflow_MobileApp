@@ -156,4 +156,42 @@ class FeedNotifier extends StateNotifier<FeedState> {
       }
     }
   }
+
+  /// Sync feed state after a like change made outside this notifier.
+  /// Does not call the API — that is handled by the caller.
+  void syncLike(
+    dynamic photoId, {
+    required bool isLiked,
+    required int likesCount,
+  }) {
+    final index = state.photos.indexWhere(
+      (p) => p.idPhoto.toString() == photoId.toString(),
+    );
+    if (index == -1) return;
+
+    final photo = state.photos[index];
+    if (photo.isLiked == isLiked && photo.likesCount == likesCount) return;
+
+    final updatedPhotos = List<PhotoModel>.from(state.photos);
+    updatedPhotos[index] = photo.copyWith(
+      isLiked: isLiked,
+      likesCount: likesCount,
+    );
+    state = state.copyWith(photos: updatedPhotos);
+  }
+
+  /// Sync the comment count on a feed card after a comment change elsewhere.
+  void syncCommentsCount(dynamic photoId, {required int count}) {
+    final index = state.photos.indexWhere(
+      (p) => p.idPhoto.toString() == photoId.toString(),
+    );
+    if (index == -1) return;
+
+    final photo = state.photos[index];
+    if (photo.commentsCount == count) return;
+
+    final updatedPhotos = List<PhotoModel>.from(state.photos);
+    updatedPhotos[index] = photo.copyWith(commentsCount: count);
+    state = state.copyWith(photos: updatedPhotos);
+  }
 }
