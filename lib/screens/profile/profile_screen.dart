@@ -9,6 +9,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../utils/constants.dart';
 import '../../widgets/edit_photo_sheet.dart';
+import '../dashboard/dashboard_screen.dart';
 import '../photo_detail/photo_detail_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -129,6 +130,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       appBar: AppBar(
         title: Text('Profil & Portofolio', style: AppTypography.subheading),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.analytics_outlined, color: AppColors.primary),
+            tooltip: 'Dashboard kreator',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const DashboardScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.logout_rounded, color: AppColors.danger),
             tooltip: 'Keluar',
