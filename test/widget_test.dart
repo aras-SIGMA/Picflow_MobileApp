@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picflow_mobile/main.dart';
+import 'package:picflow_mobile/models/app_notification.dart';
 import 'package:picflow_mobile/models/category_model.dart';
 import 'package:picflow_mobile/models/comment_model.dart';
 import 'package:picflow_mobile/models/critique_model.dart';
@@ -12,6 +13,7 @@ import 'package:picflow_mobile/providers/categories_provider.dart';
 import 'package:picflow_mobile/providers/comments_provider.dart';
 import 'package:picflow_mobile/providers/critiques_provider.dart';
 import 'package:picflow_mobile/providers/feed_provider.dart';
+import 'package:picflow_mobile/providers/notifications_provider.dart';
 import 'package:picflow_mobile/providers/profile_provider.dart';
 import 'package:picflow_mobile/screens/photo_detail/photo_detail_screen.dart';
 import 'package:picflow_mobile/screens/profile/profile_screen.dart';
@@ -19,9 +21,11 @@ import 'package:picflow_mobile/screens/upload/upload_photo_screen.dart';
 import 'package:picflow_mobile/services/api_exception.dart';
 import 'package:picflow_mobile/services/api_service.dart';
 import 'package:picflow_mobile/services/photo_service.dart';
+import 'package:picflow_mobile/services/realtime_service.dart';
 import 'package:picflow_mobile/services/storage_service.dart';
 import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
+import 'package:picflow_mobile/widgets/notification_bell.dart';
 
 void main() {
   testWidgets('PicFlow auth gate renders login screen when unauthenticated', (
@@ -47,6 +51,49 @@ void main() {
     expect(find.text('Flow'), findsOneWidget);
     expect(find.text('Welcome Back'), findsOneWidget);
     expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('NotificationBell opens activity screen with unread badge', (
+    WidgetTester tester,
+  ) async {
+    final notification = AppNotification(
+      id: 'n1',
+      event: 'photo:liked',
+      kind: NotificationKind.like,
+      targetId: 'p1',
+      actorName: 'lens',
+      likesCount: 3,
+      timestamp: DateTime(2026, 1, 1),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationsProvider.overrideWith(
+            (ref) => FakeNotificationsNotifier(items: [notification]),
+          ),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            appBar: AppBar(actions: [const NotificationBell()]),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aktivitas Langsung'), findsOneWidget);
+    expect(find.text('Apresiasi baru'), findsOneWidget);
+
+    await tester.tap(find.text('Tandai dibaca'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tandai dibaca'), findsNothing);
   });
 
   testWidgets(
@@ -95,6 +142,9 @@ void main() {
             ),
             feedProvider.overrideWith(
               (ref) => FakeFeedNotifier(const FeedState(photos: [mockPhoto])),
+            ),
+            notificationsProvider.overrideWith(
+              (ref) => FakeNotificationsNotifier(),
             ),
           ],
           child: const PicFlowApp(),
@@ -564,4 +614,23 @@ class _EmptyCritiquesPhotoService extends PhotoService {
 class FakeCritiquesNotifier extends CritiquesNotifier {
   FakeCritiquesNotifier()
     : super(photoService: _EmptyCritiquesPhotoService(), photoId: 42);
+}
+
+class _DummyRealtimeService extends RealtimeService {
+  _DummyRealtimeService() : super(storageService: StorageService());
+}
+
+class FakeNotificationsNotifier extends NotificationsNotifier {
+  FakeNotificationsNotifier({List<AppNotification> items = const []})
+    : super(_DummyRealtimeService()) {
+    if (items.isNotEmpty) {
+      state = state.copyWith(
+        items: items,
+        status: NotificationsStatus.connected,
+      );
+    }
+  }
+
+  @override
+  void connect() {}
 }
