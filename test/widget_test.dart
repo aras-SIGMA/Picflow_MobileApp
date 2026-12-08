@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:picflow_mobile/main.dart';
 import 'package:picflow_mobile/models/category_model.dart';
 import 'package:picflow_mobile/models/comment_model.dart';
+import 'package:picflow_mobile/models/critique_model.dart';
 import 'package:picflow_mobile/models/photo_model.dart';
 import 'package:picflow_mobile/models/user_model.dart';
 import 'package:picflow_mobile/providers/auth_provider.dart';
 import 'package:picflow_mobile/providers/categories_provider.dart';
 import 'package:picflow_mobile/providers/comments_provider.dart';
+import 'package:picflow_mobile/providers/critiques_provider.dart';
 import 'package:picflow_mobile/providers/feed_provider.dart';
 import 'package:picflow_mobile/providers/profile_provider.dart';
 import 'package:picflow_mobile/screens/photo_detail/photo_detail_screen.dart';
@@ -180,6 +182,9 @@ void main() {
         overrides: [
           commentsProvider(42).overrideWith(
             (ref) => FakeCommentsNotifier(ref: ref),
+          ),
+          critiquesProvider(42).overrideWith(
+            (ref) => FakeCritiquesNotifier(),
           ),
         ],
         child: MaterialApp(
@@ -543,4 +548,20 @@ class _EmptyCommentsPhotoService extends PhotoService {
 class FakeCommentsNotifier extends CommentsNotifier {
   FakeCommentsNotifier({required super.ref})
     : super(photoService: _EmptyCommentsPhotoService(), photoId: 42);
+}
+
+class _EmptyCritiquesPhotoService extends PhotoService {
+  _EmptyCritiquesPhotoService()
+    : super(apiService: ApiService(storageService: StorageService()));
+
+  @override
+  Future<Map<String, dynamic>> getCritiques(dynamic photoId) async => {
+    'critiques': const <CritiqueModel>[],
+    'stats': const CritiqueStats(),
+  };
+}
+
+class FakeCritiquesNotifier extends CritiquesNotifier {
+  FakeCritiquesNotifier()
+    : super(photoService: _EmptyCritiquesPhotoService(), photoId: 42);
 }
