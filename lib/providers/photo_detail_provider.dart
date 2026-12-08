@@ -72,6 +72,12 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
     }
   }
 
+  void updateCommentsCount(int count) {
+    final photo = state.photo;
+    if (photo == null || photo.commentsCount == count) return;
+    state = state.copyWith(photo: photo.copyWith(commentsCount: count));
+  }
+
   Future<void> toggleLike() async {
     final currentPhoto = state.photo;
     if (currentPhoto == null) return;
