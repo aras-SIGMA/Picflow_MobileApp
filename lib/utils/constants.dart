@@ -34,6 +34,8 @@ class AppConstants {
 
   // User endpoints
   static String userProfile(dynamic idOrUsername) => '/users/$idOrUsername';
+  static String userFollowStatus(String id) => '/users/$id/follow-status';
+  static String userFollow(String id) => '/users/$id/follow';
 
   /// Resolves relative image paths (e.g., `/uploads/xyz.jpg`) into full URLs.
   static String resolveImageUrl(String? url) {
