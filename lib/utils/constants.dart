@@ -28,6 +28,9 @@ class AppConstants {
   static const String photos = '/photos';
   static String photoDetail(dynamic id) => '/photos/$id';
   static String photoLike(dynamic id) => '/photos/$id/like';
+  static String photoComments(dynamic id) => '/photos/$id/comments';
+  static String photoComment(dynamic photoId, dynamic commentId) =>
+      '/photos/$photoId/comments/$commentId';
 
   // User endpoints
   static String userProfile(dynamic idOrUsername) => '/users/$idOrUsername';
