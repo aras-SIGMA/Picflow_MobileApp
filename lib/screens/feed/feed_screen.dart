@@ -5,6 +5,7 @@ import '../../providers/feed_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../widgets/category_pill_list.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/photo_card.dart';
 import '../photo_detail/photo_detail_screen.dart';
 import '../search/search_screen.dart';
@@ -46,6 +47,7 @@ class FeedScreen extends ConsumerWidget {
           ],
         ),
         actions: [
+          const NotificationBell(),
           IconButton(
             tooltip: 'Cari foto & kreator',
             icon: const Icon(Icons.search_rounded),
