@@ -1,10 +1,19 @@
 /// Network and API constants for PicFlow Mobile.
-/// Connects to Express backend over local HTTP / USB reverse proxy (`adb reverse tcp:8000 tcp:8000`).
+/// Defaults to the local Express backend over USB reverse proxy
+/// (`adb reverse tcp:8000 tcp:8000`). Override at build/run time with
+/// `--dart-define=PICFLOW_API_BASE_URL=...` and
+/// `--dart-define=PICFLOW_FILE_BASE_URL=...`.
 class AppConstants {
   AppConstants._();
 
-  static const String baseUrl = 'http://localhost:8000/api';
-  static const String fileBaseUrl = 'http://localhost:8000';
+  static const String baseUrl = String.fromEnvironment(
+    'PICFLOW_API_BASE_URL',
+    defaultValue: 'http://localhost:8000/api',
+  );
+  static const String fileBaseUrl = String.fromEnvironment(
+    'PICFLOW_FILE_BASE_URL',
+    defaultValue: 'http://localhost:8000',
+  );
 
   // Auth endpoints
   static const String register = '/auth/register';
@@ -19,9 +28,18 @@ class AppConstants {
   static const String photos = '/photos';
   static String photoDetail(dynamic id) => '/photos/$id';
   static String photoLike(dynamic id) => '/photos/$id/like';
+  static String photoComments(dynamic id) => '/photos/$id/comments';
+  static String photoComment(dynamic photoId, dynamic commentId) =>
+      '/photos/$photoId/comments/$commentId';
+  static String photoCritiques(dynamic id) => '/photos/$id/critiques';
+  static String photoCritique(dynamic photoId, dynamic critiqueId) =>
+      '/photos/$photoId/critiques/$critiqueId';
 
   // User endpoints
   static String userProfile(dynamic idOrUsername) => '/users/$idOrUsername';
+  static String userFollowStatus(String id) => '/users/$id/follow-status';
+  static String userFollow(String id) => '/users/$id/follow';
+  static const String dashboard = '/users/dashboard';
 
   /// Resolves relative image paths (e.g., `/uploads/xyz.jpg`) into full URLs.
   static String resolveImageUrl(String? url) {

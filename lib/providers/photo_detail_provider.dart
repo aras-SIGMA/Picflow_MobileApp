@@ -72,6 +72,12 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
     }
   }
 
+  void updateCommentsCount(int count) {
+    final photo = state.photo;
+    if (photo == null || photo.commentsCount == count) return;
+    state = state.copyWith(photo: photo.copyWith(commentsCount: count));
+  }
+
   Future<void> toggleLike() async {
     final currentPhoto = state.photo;
     if (currentPhoto == null) return;
@@ -92,8 +98,14 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
       ),
     );
 
-    // Also update feed provider if photo exists there
-    ref.read(feedProvider.notifier).toggleLike(photoId);
+    final feedNotifier = ref.read(feedProvider.notifier);
+
+    // Keep the feed card in sync without sending a second API request.
+    feedNotifier.syncLike(
+      photoId,
+      isLiked: optimisticIsLiked,
+      likesCount: optimisticCount,
+    );
 
     try {
       final res = await photoService.toggleLike(photoId);
@@ -108,6 +120,11 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
           ),
         );
       }
+      feedNotifier.syncLike(
+        photoId,
+        isLiked: actualIsLiked,
+        likesCount: actualCount,
+      );
     } catch (_) {
       // Revert if error
       if (state.photo != null) {
@@ -118,6 +135,11 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
           ),
         );
       }
+      feedNotifier.syncLike(
+        photoId,
+        isLiked: originalIsLiked,
+        likesCount: originalCount,
+      );
     }
   }
 }

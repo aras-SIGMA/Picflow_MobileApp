@@ -24,8 +24,13 @@
 | Fitur | Deskripsi | Layar / Modul |
 |---|---|---|
 | **Autentikasi & Keamanan Sesi** | Pendaftaran dan masuk akun fotografer dengan persistensi token JWT terenkripsi pada **Android Keystore** (`flutter_secure_storage`). Dilengkapi gerbang autentikasi dinamis (*AuthGate*). | `LoginScreen`, `RegisterScreen` |
+| **Dashboard Analytics** | Statistik kreator dari backend: KPI (karya, likes, pengikut, kritik), grafik aktivitas harian, rincian interaksi, indeks kualitas 4 pilar, karya terbaik, dan masukan terbaru. Periode 7/30/90 hari bisa diganti. | `DashboardScreen`, `DashboardModel` |
+| **Follow Kreator & Profil Publik** | Lihat profil kreator lain (bio, statistik, portofolio), ikuti/berhenti mengikuti dengan optimistic update, dan feed *Following* otomatis tersegar setelah perubahan. | `CreatorProfileScreen`, `CreatorProfileNotifier` |
+| **Pencarian & Filter Lanjutan** | Pencarian teks client-side (judul, deskripsi, kreator, gear, kategori), filter genre & merek kamera, sortir terbaru/terpopuler/terbanyak dikomentari, tab hasil Foto/Kreator, dan saran pencarian populer. | `SearchScreen`, `search_filters.dart` |
 | **Eksplorasi Feed & Filter Genre** | Kurasi linimasa foto dinamis dengan tab *Explore* & *Following*, filter horizontal genre fotografi (Street, Landscape, Portrait, dll.), apresiasi instan (*optimistic like*), dan pull-to-refresh. | `FeedScreen`, `PhotoCard` |
 | **Panggung High-Res & Panel EXIF** | Penampil karya sinematik dengan gestur interaktif *pinch-to-zoom* (1x hingga 4x), geser (*pan*), reset zoom, serta panel teknis optik kamera (Camera Body, Lens, Aperture, Shutter, ISO, Focal Length) dengan fallback cerdas `N/A`. | `PhotoDetailScreen`, `ExifMetadataPanel` |
+| **Komentar Foto** | Daftar komentar (oldest-first), kirim komentar (validasi 1–1000 karakter), dan hapus komentar oleh penulis/pemilik foto. Counter komentar di detail & feed ikut tersinkron. | `CommentSection`, `CommentsNotifier` |
+| **Kritik 4 Pilar** | Penilaian komposisi, pencahayaan, warna, dan konsep (1–5) dengan poin kekuatan & saran perbaikan. Rata-rata tiap pilar dan skor keseluruhan ditampilkan; penulis bisa menyunting kritiknya, pemilik foto/admin bisa menghapus. | `CritiqueSection`, `CritiquesNotifier` |
 | **Studio Kurasi & Unggah Foto** | Pemilihan foto dari Kamera bawaan atau Galeri (`image_picker`) hingga batas resolusi 3840 px, input judul, kategori, serta narasi foto. Pengunggahan multipart otomatis memicu ekstraksi EXIF server-side. | `UploadPhotoScreen` |
 | **Profil Kreator & Portofolio CRUD** | Portofolio 2 kolom dengan counter agregat total karya & total apresiasi likes, modal edit metadata judul & deskripsi (`PUT`), dialog hapus foto destruktif (`DELETE`), dan teardown sesi (Logout aman). | `ProfileScreen`, `EditPhotoSheet` |
 | **Network Security Hardening** | Kebijakan `network_security_config.xml` mewajibkan HTTPS untuk seluruh traffic luar (Cloudinary & Supabase) dan mengisolasi HTTP cleartext khusus untuk pengujian lokal via USB reverse tunnel. | Android Manifest & Security XML |
@@ -112,6 +117,11 @@ Aplikasi PicFlow Mobile berkomunikasi dengan backend PicFlow Express:
      adb reverse tcp:8000 tcp:8000
      ```
    - Catatan: Jika terjadi kendala jaringan, aplikasi otomatis menampilkan panduan diagnostik untuk memastikan port bridge aktif.
+3. **Alamat backend lain (opsional)**:
+   - Timpa URL default lewat `--dart-define`:
+     ```bash
+     flutter run --dart-define=PICFLOW_API_BASE_URL=https://api.domain.com/api --dart-define=PICFLOW_FILE_BASE_URL=https://api.domain.com
+     ```
 
 ---
 

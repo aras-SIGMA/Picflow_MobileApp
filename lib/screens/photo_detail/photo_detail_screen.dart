@@ -9,8 +9,11 @@ import '../../providers/profile_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../utils/constants.dart';
+import '../../widgets/comment_section.dart';
+import '../../widgets/critique_section.dart';
 import '../../widgets/edit_photo_sheet.dart';
 import '../../widgets/exif_metadata_panel.dart';
+import '../profile/creator_profile_screen.dart';
 
 class PhotoDetailScreen extends ConsumerStatefulWidget {
   final dynamic photoId;
@@ -382,7 +385,20 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
           // 2. Creator Info Strip
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CreatorProfileScreen(
+                      identifier:
+                          photo.creator?.idUser ?? photo.idUser.toString(),
+                    ),
+                  ),
+                );
+              },
+              child: Row(
               children: [
                 Container(
                   width: 44,
@@ -455,6 +471,7 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
                     ),
                   ),
               ],
+              ),
             ),
           ),
 
@@ -582,7 +599,29 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
           ),
           const SizedBox(height: 12),
 
-          // 5. Technical EXIF Optical Specification Panel
+          // 5. Comments
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CommentSection(
+              photoId: widget.photoId,
+              isPhotoOwner: photo.isOwner,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // 6. Four-Pillar Critiques
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CritiqueSection(
+              photoId: widget.photoId,
+              isPhotoOwner: photo.isOwner,
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // 7. Technical EXIF Optical Specification Panel
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: ExifMetadataPanel(photo: photo),
