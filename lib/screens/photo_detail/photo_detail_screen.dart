@@ -10,6 +10,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../utils/constants.dart';
 import '../../widgets/comment_section.dart';
+import '../../widgets/critique_section.dart';
 import '../../widgets/edit_photo_sheet.dart';
 import '../../widgets/exif_metadata_panel.dart';
 import '../profile/creator_profile_screen.dart';
@@ -607,9 +608,20 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
             ),
           ),
 
+          const SizedBox(height: 16),
+
+          // 6. Four-Pillar Critiques
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CritiqueSection(
+              photoId: widget.photoId,
+              isPhotoOwner: photo.isOwner,
+            ),
+          ),
+
           const SizedBox(height: 24),
 
-          // 6. Technical EXIF Optical Specification Panel
+          // 7. Technical EXIF Optical Specification Panel
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: ExifMetadataPanel(photo: photo),
