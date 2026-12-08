@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/category_model.dart';
+import '../models/comment_model.dart';
 import '../models/photo_model.dart';
 import '../utils/constants.dart';
 import 'api_service.dart';
@@ -76,6 +77,47 @@ class PhotoService {
       auth: true,
     );
     return response['data'] as Map<String, dynamic>? ?? {};
+  }
+
+  /// Fetch comments for a photo (oldest first).
+  Future<List<CommentModel>> getComments(dynamic photoId) async {
+    final response = await apiService.get(
+      AppConstants.photoComments(photoId),
+      auth: true,
+    );
+    final rawList = response['data'] as List<dynamic>? ?? [];
+    return rawList
+        .map((item) => CommentModel.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Add a comment and return the new comment with the updated count.
+  Future<Map<String, dynamic>> addComment(
+    dynamic photoId,
+    String content,
+  ) async {
+    final response = await apiService.post(
+      AppConstants.photoComments(photoId),
+      body: {'content': content.trim()},
+      auth: true,
+    );
+    final data = response['data'] as Map<String, dynamic>? ?? {};
+    final rawComment = data['comment'] as Map<String, dynamic>? ?? {};
+    return {
+      'comment': CommentModel.fromJson(rawComment),
+      'comments_count':
+          int.tryParse(data['comments_count']?.toString() ?? '0') ?? 0,
+    };
+  }
+
+  /// Delete a comment and return the updated count.
+  Future<int> deleteComment(dynamic photoId, dynamic commentId) async {
+    final response = await apiService.delete(
+      AppConstants.photoComment(photoId, commentId),
+      auth: true,
+    );
+    final data = response['data'] as Map<String, dynamic>? ?? {};
+    return int.tryParse(data['comments_count']?.toString() ?? '0') ?? 0;
   }
 
   /// Upload a new photo with image file, title, category ID, and optional description.
