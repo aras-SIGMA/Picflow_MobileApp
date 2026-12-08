@@ -36,6 +36,7 @@ class AppConstants {
   static String userProfile(dynamic idOrUsername) => '/users/$idOrUsername';
   static String userFollowStatus(String id) => '/users/$id/follow-status';
   static String userFollow(String id) => '/users/$id/follow';
+  static const String dashboard = '/users/dashboard';
 
   /// Resolves relative image paths (e.g., `/uploads/xyz.jpg`) into full URLs.
   static String resolveImageUrl(String? url) {
