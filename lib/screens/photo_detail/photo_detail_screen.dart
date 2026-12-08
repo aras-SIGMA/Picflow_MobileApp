@@ -9,8 +9,10 @@ import '../../providers/profile_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../utils/constants.dart';
+import '../../widgets/comment_section.dart';
 import '../../widgets/edit_photo_sheet.dart';
 import '../../widgets/exif_metadata_panel.dart';
+import '../profile/creator_profile_screen.dart';
 
 class PhotoDetailScreen extends ConsumerStatefulWidget {
   final dynamic photoId;
@@ -582,7 +584,18 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
           ),
           const SizedBox(height: 12),
 
-          // 5. Technical EXIF Optical Specification Panel
+          // 5. Comments
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CommentSection(
+              photoId: widget.photoId,
+              isPhotoOwner: photo.isOwner,
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // 6. Technical EXIF Optical Specification Panel
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: ExifMetadataPanel(photo: photo),
