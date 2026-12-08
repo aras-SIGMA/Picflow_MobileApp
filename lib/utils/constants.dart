@@ -24,6 +24,9 @@ class AppConstants {
   // Category endpoints
   static const String categories = '/categories';
 
+  // Realtime endpoint
+  static const String realtimeStream = '/realtime/stream';
+
   // Photo endpoints
   static const String photos = '/photos';
   static String photoDetail(dynamic id) => '/photos/$id';
