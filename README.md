@@ -24,6 +24,7 @@
 | Fitur | Deskripsi | Layar / Modul |
 |---|---|---|
 | **Autentikasi & Keamanan Sesi** | Pendaftaran dan masuk akun fotografer dengan persistensi token JWT terenkripsi pada **Android Keystore** (`flutter_secure_storage`). Dilengkapi gerbang autentikasi dinamis (*AuthGate*). | `LoginScreen`, `RegisterScreen` |
+| **Dashboard Analytics** | Statistik kreator dari backend: KPI (karya, likes, pengikut, kritik), grafik aktivitas harian, rincian interaksi, indeks kualitas 4 pilar, karya terbaik, dan masukan terbaru. Periode 7/30/90 hari bisa diganti. | `DashboardScreen`, `DashboardModel` |
 | **Follow Kreator & Profil Publik** | Lihat profil kreator lain (bio, statistik, portofolio), ikuti/berhenti mengikuti dengan optimistic update, dan feed *Following* otomatis tersegar setelah perubahan. | `CreatorProfileScreen`, `CreatorProfileNotifier` |
 | **Pencarian & Filter Lanjutan** | Pencarian teks client-side (judul, deskripsi, kreator, gear, kategori), filter genre & merek kamera, sortir terbaru/terpopuler/terbanyak dikomentari, tab hasil Foto/Kreator, dan saran pencarian populer. | `SearchScreen`, `search_filters.dart` |
 | **Eksplorasi Feed & Filter Genre** | Kurasi linimasa foto dinamis dengan tab *Explore* & *Following*, filter horizontal genre fotografi (Street, Landscape, Portrait, dll.), apresiasi instan (*optimistic like*), dan pull-to-refresh. | `FeedScreen`, `PhotoCard` |
