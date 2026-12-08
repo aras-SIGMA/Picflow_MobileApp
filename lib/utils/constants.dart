@@ -1,10 +1,19 @@
 /// Network and API constants for PicFlow Mobile.
-/// Connects to Express backend over local HTTP / USB reverse proxy (`adb reverse tcp:8000 tcp:8000`).
+/// Defaults to the local Express backend over USB reverse proxy
+/// (`adb reverse tcp:8000 tcp:8000`). Override at build/run time with
+/// `--dart-define=PICFLOW_API_BASE_URL=...` and
+/// `--dart-define=PICFLOW_FILE_BASE_URL=...`.
 class AppConstants {
   AppConstants._();
 
-  static const String baseUrl = 'http://localhost:8000/api';
-  static const String fileBaseUrl = 'http://localhost:8000';
+  static const String baseUrl = String.fromEnvironment(
+    'PICFLOW_API_BASE_URL',
+    defaultValue: 'http://localhost:8000/api',
+  );
+  static const String fileBaseUrl = String.fromEnvironment(
+    'PICFLOW_FILE_BASE_URL',
+    defaultValue: 'http://localhost:8000',
+  );
 
   // Auth endpoints
   static const String register = '/auth/register';

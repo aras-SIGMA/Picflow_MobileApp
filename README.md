@@ -112,6 +112,11 @@ Aplikasi PicFlow Mobile berkomunikasi dengan backend PicFlow Express:
      adb reverse tcp:8000 tcp:8000
      ```
    - Catatan: Jika terjadi kendala jaringan, aplikasi otomatis menampilkan panduan diagnostik untuk memastikan port bridge aktif.
+3. **Alamat backend lain (opsional)**:
+   - Timpa URL default lewat `--dart-define`:
+     ```bash
+     flutter run --dart-define=PICFLOW_API_BASE_URL=https://api.domain.com/api --dart-define=PICFLOW_FILE_BASE_URL=https://api.domain.com
+     ```
 
 ---
 
