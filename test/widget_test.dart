@@ -25,6 +25,7 @@ import 'package:picflow_mobile/services/photo_service.dart';
 import 'package:picflow_mobile/services/realtime_service.dart';
 import 'package:picflow_mobile/services/storage_service.dart';
 import 'package:picflow_mobile/widgets/comment_section.dart';
+import 'package:picflow_mobile/widgets/critique_section.dart';
 import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
 import 'package:picflow_mobile/widgets/edit_profile_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
@@ -337,6 +338,70 @@ void main() {
     expect(find.text('8'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('Pinch to zoom (up to 4x)'), findsOneWidget);
+  });
+
+  testWidgets('CritiqueSection lets admins delete critiques from other users', (
+    WidgetTester tester,
+  ) async {
+    const critique = CritiqueModel(
+      idCritique: 'cr1',
+      idPhoto: '42',
+      idUser: 'u9',
+      ratingComposition: 4,
+      ratingLighting: 4,
+      ratingColor: 4,
+      ratingConcept: 4,
+      overallScore: 4,
+      strengths: 'Great mood',
+      improvements: 'Tighter crop',
+      user: CritiqueUser(idUser: 'u9', username: 'reviewer'),
+      isOwner: false,
+    );
+
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'admin-1',
+                    username: 'moderator',
+                    email: 'moderator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            critiquesProvider(42).overrideWith(
+              (ref) => _StaticCritiquesNotifier(items: [critique]),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(child: CritiqueSection(photoId: 42)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await render('admin');
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && (widget.data?.contains('Great mood') ?? false),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Hapus (Admin)'), findsOneWidget);
+
+    await render('user');
+    expect(find.text('Hapus (Admin)'), findsNothing);
+    expect(find.text('Hapus'), findsNothing);
   });
 
   testWidgets('CommentSection exposes delete action to admins on others comments', (
@@ -827,6 +892,18 @@ class _EmptyCritiquesPhotoService extends PhotoService {
 class FakeCritiquesNotifier extends CritiquesNotifier {
   FakeCritiquesNotifier()
     : super(photoService: _EmptyCritiquesPhotoService(), photoId: 42);
+}
+
+class _StaticCritiquesNotifier extends CritiquesNotifier {
+  _StaticCritiquesNotifier({required this.items})
+    : super(photoService: _EmptyCritiquesPhotoService(), photoId: 42) {
+    state = CritiquesState(critiques: items);
+  }
+
+  final List<CritiqueModel> items;
+
+  @override
+  Future<void> fetchCritiques() async {}
 }
 
 class _DummyRealtimeService extends RealtimeService {
