@@ -106,8 +106,10 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
     );
   }
 
-  Widget _buildComment(CommentModel comment) {
-    final canDelete = comment.isOwner || widget.isPhotoOwner;
+  Widget _buildComment(CommentModel comment, {required bool isAdmin}) {
+    final canDelete = comment.isOwner || widget.isPhotoOwner || isAdmin;
+    final isModeration =
+        isAdmin && !comment.isOwner && !widget.isPhotoOwner;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -148,6 +150,9 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
                           size: 16,
                           color: AppColors.textFaint,
                         ),
+                        tooltip: isModeration
+                            ? 'Hapus sebagai admin'
+                            : 'Hapus komentar',
                         onPressed: () => _confirmDelete(comment),
                       ),
                   ],
@@ -170,7 +175,9 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
   @override
   Widget build(BuildContext context) {
     final commentsState = ref.watch(commentsProvider(widget.photoId));
-    final isAuthenticated = ref.watch(authProvider).isAuthenticated;
+    final authState = ref.watch(authProvider);
+    final isAuthenticated = authState.isAuthenticated;
+    final isAdmin = authState.user?.isAdmin == true;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -226,7 +233,9 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
               ),
             )
           else
-            ...commentsState.comments.map(_buildComment),
+            ...commentsState.comments.map(
+              (comment) => _buildComment(comment, isAdmin: isAdmin),
+            ),
           if (commentsState.errorMessage != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

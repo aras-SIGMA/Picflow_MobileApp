@@ -32,6 +32,9 @@ class _CommentsPhotoService extends PhotoService {
     String feed = 'explore',
     dynamic categoryId,
     String? userId,
+    String? q,
+    String? gear,
+    String? sort,
   }) async => const [_photo];
 
   @override

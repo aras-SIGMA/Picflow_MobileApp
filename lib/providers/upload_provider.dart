@@ -10,6 +10,7 @@ import '../services/photo_service.dart';
 
 class UploadState {
   final File? selectedImage;
+  final bool isVideo;
   final int? selectedCategoryId;
   final bool isUploading;
   final String? errorMessage;
@@ -18,6 +19,7 @@ class UploadState {
 
   const UploadState({
     this.selectedImage,
+    this.isVideo = false,
     this.selectedCategoryId,
     this.isUploading = false,
     this.errorMessage,
@@ -27,6 +29,7 @@ class UploadState {
 
   UploadState copyWith({
     File? selectedImage,
+    bool? isVideo,
     bool clearImage = false,
     int? selectedCategoryId,
     bool clearCategory = false,
@@ -39,6 +42,7 @@ class UploadState {
   }) {
     return UploadState(
       selectedImage: clearImage ? null : (selectedImage ?? this.selectedImage),
+      isVideo: clearImage ? false : (isVideo ?? this.isVideo),
       selectedCategoryId: clearCategory
           ? null
           : (selectedCategoryId ?? this.selectedCategoryId),
@@ -84,6 +88,7 @@ class UploadNotifier extends StateNotifier<UploadState> {
       if (picked != null) {
         state = state.copyWith(
           selectedImage: File(picked.path),
+          isVideo: false,
           clearError: true,
           isSuccess: false,
         );
@@ -91,6 +96,28 @@ class UploadNotifier extends StateNotifier<UploadState> {
     } catch (e) {
       state = state.copyWith(
         errorMessage: 'Gagal mengambil gambar: ${e.toString()}',
+      );
+    }
+  }
+
+  /// Pick a short video (max 60 seconds) for the same upload form.
+  Future<void> pickVideo(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickVideo(
+        source: source,
+        maxDuration: const Duration(seconds: 60),
+      );
+      if (picked != null) {
+        state = state.copyWith(
+          selectedImage: File(picked.path),
+          isVideo: true,
+          clearError: true,
+          isSuccess: false,
+        );
+      }
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: 'Gagal mengambil video: ${e.toString()}',
       );
     }
   }
@@ -105,6 +132,14 @@ class UploadNotifier extends StateNotifier<UploadState> {
 
   void clearImage() {
     state = state.copyWith(clearImage: true);
+  }
+
+  /// Switch between image and video mode. The previously picked file is
+  /// discarded so it cannot be uploaded under the wrong field.
+  void setMediaType(bool isVideo) {
+    if (isVideo == state.isVideo) return;
+    state = state.copyWith(clearImage: true);
+    state = state.copyWith(isVideo: isVideo, clearError: true, isSuccess: false);
   }
 
   void setCategory(int? categoryId) {
@@ -125,7 +160,11 @@ class UploadNotifier extends StateNotifier<UploadState> {
     final trimmedTitle = title.trim();
 
     if (state.selectedImage == null) {
-      state = state.copyWith(errorMessage: 'Pilih foto terlebih dahulu');
+      state = state.copyWith(
+        errorMessage: state.isVideo
+            ? 'Pilih video terlebih dahulu'
+            : 'Pilih foto terlebih dahulu',
+      );
       return false;
     }
 
@@ -146,12 +185,19 @@ class UploadNotifier extends StateNotifier<UploadState> {
     );
 
     try {
-      final photo = await photoService.uploadPhoto(
-        imageFile: state.selectedImage!,
-        title: trimmedTitle,
-        categoryId: state.selectedCategoryId!,
-        description: description?.trim(),
-      );
+      final photo = state.isVideo
+          ? await photoService.uploadVideo(
+              videoFile: state.selectedImage!,
+              title: trimmedTitle,
+              categoryId: state.selectedCategoryId!,
+              description: description?.trim(),
+            )
+          : await photoService.uploadPhoto(
+              imageFile: state.selectedImage!,
+              title: trimmedTitle,
+              categoryId: state.selectedCategoryId!,
+              description: description?.trim(),
+            );
 
       state = state.copyWith(
         isUploading: false,
@@ -168,7 +214,9 @@ class UploadNotifier extends StateNotifier<UploadState> {
       debugPrint('Upload error: $e\n$stackTrace');
       state = state.copyWith(
         isUploading: false,
-        errorMessage: 'Terjadi kesalahan saat mengunggah foto: $e',
+        errorMessage: state.isVideo
+            ? 'Terjadi kesalahan saat mengunggah video: $e'
+            : 'Terjadi kesalahan saat mengunggah foto: $e',
       );
       return false;
     }

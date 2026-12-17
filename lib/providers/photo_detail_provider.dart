@@ -72,6 +72,24 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
     }
   }
 
+  /// Admin deletion of someone else's photo. Owners keep the existing
+  /// ProfileNotifier flow, which also removes the item from their portfolio.
+  Future<bool> deleteAsAdmin() async {
+    try {
+      await photoService.deletePhoto(photoId);
+      ref.invalidate(feedProvider);
+      return true;
+    } on ApiException catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        errorMessage: 'Gagal menghapus foto. Silakan coba lagi.',
+      );
+      return false;
+    }
+  }
+
   void updateCommentsCount(int count) {
     final photo = state.photo;
     if (photo == null || photo.commentsCount == count) return;

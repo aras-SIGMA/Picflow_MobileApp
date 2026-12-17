@@ -1,5 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:picflow_mobile/models/photo_model.dart';
+import 'package:picflow_mobile/services/api_service.dart';
+import 'package:picflow_mobile/services/photo_service.dart';
+import 'package:picflow_mobile/services/storage_service.dart';
 import 'package:picflow_mobile/utils/search_filters.dart';
 
 final _photos = [
@@ -73,6 +80,11 @@ List<PhotoModel> search({
   );
 }
 
+class _TestStorage extends StorageService {
+  @override
+  Future<String?> getToken() async => 'jwt-token';
+}
+
 void main() {
   test('query matches title, creator, gear, and category', () {
     expect(search(query: 'tokyo').map((p) => p.idPhoto), ['1']);
@@ -94,6 +106,66 @@ void main() {
     expect(search(sort: 'popular').first.idPhoto, '2');
     expect(search(sort: 'discussed').first.idPhoto, '1');
     expect(search(sort: 'latest').first.idPhoto, '1');
+  });
+
+  test('photo service sends server filters and local fallback still works', () async {
+    Uri? captured;
+    final api = ApiService(
+      client: MockClient((request) async {
+        captured = request.url;
+        return http.Response(
+          jsonEncode({'data': [_photos.first.toJson()]}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+      storageService: _TestStorage(),
+    );
+    final service = PhotoService(apiService: api);
+
+    final photos = await service.getPhotos(
+      q: 'Tokyo',
+      gear: 'Sony',
+      sort: 'popular',
+    );
+
+    expect(captured!.queryParameters['q'], 'Tokyo');
+    expect(captured!.queryParameters['gear'], 'Sony');
+    expect(captured!.queryParameters['sort'], 'popular');
+
+    // A backend that ignores the parameters still returns the full feed, and
+    // the existing local filter narrows it to the same result.
+    final fallback = filterSearchPhotos(
+      photos: photos,
+      query: 'Tokyo',
+      categoryId: 'all',
+      gear: 'Sony',
+      sort: 'popular',
+    );
+    expect(fallback.single.idPhoto.toString(), '1');
+  });
+
+  test('default gear and sort values are not sent to the server', () async {
+    Uri? captured;
+    final api = ApiService(
+      client: MockClient((request) async {
+        captured = request.url;
+        return http.Response(
+          jsonEncode({'data': const []}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+      storageService: _TestStorage(),
+    );
+
+    await PhotoService(apiService: api).getPhotos(
+      gear: 'all',
+      sort: 'latest',
+    );
+
+    expect(captured!.queryParameters.containsKey('gear'), isFalse);
+    expect(captured!.queryParameters.containsKey('sort'), isFalse);
   });
 
   test('creators are deduplicated and searchable', () {

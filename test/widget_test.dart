@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:picflow_mobile/main.dart';
 import 'package:picflow_mobile/models/app_notification.dart';
 import 'package:picflow_mobile/models/category_model.dart';
@@ -23,9 +24,13 @@ import 'package:picflow_mobile/services/api_service.dart';
 import 'package:picflow_mobile/services/photo_service.dart';
 import 'package:picflow_mobile/services/realtime_service.dart';
 import 'package:picflow_mobile/services/storage_service.dart';
+import 'package:picflow_mobile/widgets/comment_section.dart';
+import 'package:picflow_mobile/widgets/critique_section.dart';
 import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
+import 'package:picflow_mobile/widgets/edit_profile_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
 import 'package:picflow_mobile/widgets/notification_bell.dart';
+import 'package:picflow_mobile/widgets/video_player_widget.dart';
 
 void main() {
   testWidgets('PicFlow auth gate renders login screen when unauthenticated', (
@@ -94,6 +99,85 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tandai dibaca'), findsNothing);
+  });
+
+  testWidgets('EditProfileSheet validates username before saving', (
+    WidgetTester tester,
+  ) async {
+    const user = UserModel(
+      idUser: 'u1',
+      username: 'lens',
+      email: 'lens@picflow.studio',
+      role: 'user',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(
+            (ref) => FakeAuthNotifier(
+              const AuthState(status: AuthStatus.authenticated, user: user),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: EditProfileSheet(user: user)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Sunting Profil'), findsOneWidget);
+    expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+
+    final usernameField = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField && widget.decoration?.labelText == 'Username',
+    );
+    await tester.enterText(usernameField, 'ab');
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pump();
+
+    expect(find.text('Username harus 3–30 karakter.'), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen exposes category manager only to admins', (
+    WidgetTester tester,
+  ) async {
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'u1',
+                    username: 'creator',
+                    email: 'creator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            profileProvider.overrideWith(
+              (ref) => FakeProfileNotifier(const ProfileState()),
+            ),
+          ],
+          child: const MaterialApp(home: ProfileScreen()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await render('admin');
+    expect(find.byIcon(Icons.admin_panel_settings_outlined), findsOneWidget);
+
+    await render('user');
+    expect(find.byIcon(Icons.admin_panel_settings_outlined), findsNothing);
   });
 
   testWidgets(
@@ -257,6 +341,217 @@ void main() {
     expect(find.text('Pinch to zoom (up to 4x)'), findsOneWidget);
   });
 
+  testWidgets('PhotoDetailScreen shows an inline player for video posts', (
+    WidgetTester tester,
+  ) async {
+    const videoPhoto = PhotoModel(
+      idPhoto: 43,
+      idUser: 'u10',
+      title: 'City walk',
+      imageUrl: 'https://example.com/poster.jpg',
+      thumbnailUrl: 'https://example.com/poster.jpg',
+      mediumUrl: 'https://example.com/poster.jpg',
+      highResUrl: 'https://example.com/poster.jpg',
+      mediaType: 'video',
+      videoUrl: 'https://example.com/clip.mp4',
+      duration: 12.5,
+      creator: PhotoCreator(idUser: 'u10', username: 'creator'),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          commentsProvider(43).overrideWith(
+            (ref) => FakeCommentsNotifier(ref: ref),
+          ),
+          critiquesProvider(43).overrideWith(
+            (ref) => FakeCritiquesNotifier(),
+          ),
+        ],
+        child: MaterialApp(
+          home: PhotoDetailScreen(photoId: 43, initialPhoto: videoPhoto),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    expect(find.byType(VideoPlayerWidget), findsOneWidget);
+    expect(find.text('City walk'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('CritiqueSection lets admins delete critiques from other users', (
+    WidgetTester tester,
+  ) async {
+    const critique = CritiqueModel(
+      idCritique: 'cr1',
+      idPhoto: '42',
+      idUser: 'u9',
+      ratingComposition: 4,
+      ratingLighting: 4,
+      ratingColor: 4,
+      ratingConcept: 4,
+      overallScore: 4,
+      strengths: 'Great mood',
+      improvements: 'Tighter crop',
+      user: CritiqueUser(idUser: 'u9', username: 'reviewer'),
+      isOwner: false,
+    );
+
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'admin-1',
+                    username: 'moderator',
+                    email: 'moderator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            critiquesProvider(42).overrideWith(
+              (ref) => _StaticCritiquesNotifier(items: [critique]),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(child: CritiqueSection(photoId: 42)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await render('admin');
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && (widget.data?.contains('Great mood') ?? false),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Hapus (Admin)'), findsOneWidget);
+
+    await render('user');
+    expect(find.text('Hapus (Admin)'), findsNothing);
+    expect(find.text('Hapus'), findsNothing);
+  });
+
+  testWidgets('CommentSection exposes delete action to admins on others comments', (
+    WidgetTester tester,
+  ) async {
+    const comment = CommentModel(
+      idComment: 'c1',
+      idPhoto: '42',
+      idUser: 'u9',
+      content: 'Nice composition',
+      user: CommentUser(idUser: 'u9', username: 'other'),
+      isOwner: false,
+    );
+
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'admin-1',
+                    username: 'moderator',
+                    email: 'moderator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            commentsProvider(42).overrideWith(
+              (ref) => _StaticCommentsNotifier(ref: ref, items: [comment]),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: CommentSection(photoId: 42)),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await render('admin');
+    expect(find.text('Nice composition'), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+
+    await render('user');
+    expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
+  });
+
+  testWidgets('PhotoDetailScreen offers deletion only to admins on others photos', (
+    WidgetTester tester,
+  ) async {
+    const testPhoto = PhotoModel(
+      idPhoto: 42,
+      idUser: 'someone-else',
+      title: 'Community Photo',
+      imageUrl: 'https://example.com/community.jpg',
+      thumbnailUrl: 'https://example.com/community.jpg',
+      mediumUrl: 'https://example.com/community.jpg',
+      highResUrl: 'https://example.com/community.jpg',
+      isOwner: false,
+    );
+
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'admin-1',
+                    username: 'moderator',
+                    email: 'moderator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            commentsProvider(42).overrideWith(
+              (ref) => FakeCommentsNotifier(ref: ref),
+            ),
+            critiquesProvider(42).overrideWith(
+              (ref) => FakeCritiquesNotifier(),
+            ),
+          ],
+          child: MaterialApp(
+            home: PhotoDetailScreen(photoId: 42, initialPhoto: testPhoto),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await render('admin');
+    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Hapus (Admin)'), findsOneWidget);
+    expect(find.text('Edit Metadata'), findsNothing);
+
+    await render('user');
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
+  });
+
   testWidgets(
     'UploadPhotoScreen renders curation studio form and picker trigger',
     (WidgetTester tester) async {
@@ -358,6 +653,29 @@ void main() {
     expect(photo.idPhoto, '8195b0c5-ba9d-4ddd-89c3-a4c512b69c30');
     expect(photo.iso, '50');
     expect(photo.cameraMake, 'TECNO');
+  });
+
+  test('PhotoModel.fromJson parses video fields and keeps legacy photos', () {
+    final video = PhotoModel.fromJson({
+      'id_photo': 1,
+      'title': 'City walk',
+      'image_url': 'https://res.cloudinary.com/poster.jpg',
+      'media_type': 'video',
+      'video_url': 'https://res.cloudinary.com/clip.mp4',
+      'duration': '12.34',
+    });
+    expect(video.isVideo, isTrue);
+    expect(video.videoUrl, 'https://res.cloudinary.com/clip.mp4');
+    expect(video.duration, 12.34);
+
+    final legacy = PhotoModel.fromJson({
+      'id_photo': 2,
+      'title': 'Portrait',
+      'image_url': 'https://res.cloudinary.com/photo.jpg',
+    });
+    expect(legacy.mediaType, 'image');
+    expect(legacy.isVideo, isFalse);
+    expect(legacy.videoUrl, isNull);
   });
 
   test(
@@ -558,6 +876,16 @@ class FakeAuthNotifier extends StateNotifier<AuthState>
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<bool> updateProfile({
+    String? fullName,
+    String? bio,
+    String? username,
+  }) async => true;
+
+  @override
+  Future<bool> updateAvatar(XFile file) async => true;
 }
 
 class FakeFeedNotifier extends StateNotifier<FeedState>
@@ -600,6 +928,18 @@ class FakeCommentsNotifier extends CommentsNotifier {
     : super(photoService: _EmptyCommentsPhotoService(), photoId: 42);
 }
 
+class _StaticCommentsNotifier extends CommentsNotifier {
+  _StaticCommentsNotifier({required super.ref, required this.items})
+    : super(photoService: _EmptyCommentsPhotoService(), photoId: 42) {
+    state = CommentsState(comments: items);
+  }
+
+  final List<CommentModel> items;
+
+  @override
+  Future<void> fetchComments() async {}
+}
+
 class _EmptyCritiquesPhotoService extends PhotoService {
   _EmptyCritiquesPhotoService()
     : super(apiService: ApiService(storageService: StorageService()));
@@ -614,6 +954,18 @@ class _EmptyCritiquesPhotoService extends PhotoService {
 class FakeCritiquesNotifier extends CritiquesNotifier {
   FakeCritiquesNotifier()
     : super(photoService: _EmptyCritiquesPhotoService(), photoId: 42);
+}
+
+class _StaticCritiquesNotifier extends CritiquesNotifier {
+  _StaticCritiquesNotifier({required this.items})
+    : super(photoService: _EmptyCritiquesPhotoService(), photoId: 42) {
+    state = CritiquesState(critiques: items);
+  }
+
+  final List<CritiqueModel> items;
+
+  @override
+  Future<void> fetchCritiques() async {}
 }
 
 class _DummyRealtimeService extends RealtimeService {

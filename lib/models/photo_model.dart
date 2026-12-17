@@ -33,6 +33,9 @@ class PhotoModel {
   final String thumbnailUrl;
   final String mediumUrl;
   final String highResUrl;
+  final String mediaType;
+  final String? videoUrl;
+  final double? duration;
   final String? cloudinaryPublicId;
   final int? width;
   final int? height;
@@ -63,6 +66,9 @@ class PhotoModel {
     required this.thumbnailUrl,
     required this.mediumUrl,
     required this.highResUrl,
+    this.mediaType = 'image',
+    this.videoUrl,
+    this.duration,
     this.cloudinaryPublicId,
     this.width,
     this.height,
@@ -82,6 +88,10 @@ class PhotoModel {
     this.isOwner = false,
     this.creator,
   });
+
+  /// Video items keep a poster in [imageUrl], so older clients still render
+  /// them as photos even when they do not know about [mediaType].
+  bool get isVideo => mediaType == 'video' || (videoUrl?.isNotEmpty ?? false);
 
   /// Short camera and exposure summary badge string (e.g. "SONY A7M4 • f/2.8 • 1/500s").
   String get cameraBadgeText {
@@ -179,6 +189,11 @@ class PhotoModel {
       thumbnailUrl: thumbUrl.isNotEmpty ? thumbUrl : imgUrl,
       mediumUrl: medUrl.isNotEmpty ? medUrl : imgUrl,
       highResUrl: hiResUrl.isNotEmpty ? hiResUrl : imgUrl,
+      mediaType: (json['media_type'] ?? 'image').toString(),
+      videoUrl: json['video_url']?.toString(),
+      duration: json['duration'] == null
+          ? null
+          : double.tryParse(json['duration'].toString()),
       cloudinaryPublicId: json['cloudinary_public_id'] as String?,
       width: json['width'] is int
           ? json['width'] as int
@@ -220,6 +235,9 @@ class PhotoModel {
       'thumbnail_url': thumbnailUrl,
       'medium_url': mediumUrl,
       'high_res_url': highResUrl,
+      'media_type': mediaType,
+      'video_url': videoUrl,
+      'duration': duration,
       'cloudinary_public_id': cloudinaryPublicId,
       'width': width,
       'height': height,
@@ -252,6 +270,9 @@ class PhotoModel {
     String? thumbnailUrl,
     String? mediumUrl,
     String? highResUrl,
+    String? mediaType,
+    String? videoUrl,
+    double? duration,
     String? cloudinaryPublicId,
     int? width,
     int? height,
@@ -282,6 +303,9 @@ class PhotoModel {
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       mediumUrl: mediumUrl ?? this.mediumUrl,
       highResUrl: highResUrl ?? this.highResUrl,
+      mediaType: mediaType ?? this.mediaType,
+      videoUrl: videoUrl ?? this.videoUrl,
+      duration: duration ?? this.duration,
       cloudinaryPublicId: cloudinaryPublicId ?? this.cloudinaryPublicId,
       width: width ?? this.width,
       height: height ?? this.height,

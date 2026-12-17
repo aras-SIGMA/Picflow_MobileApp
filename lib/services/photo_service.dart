@@ -35,6 +35,9 @@ class PhotoService {
     String feed = 'explore',
     dynamic categoryId,
     String? userId,
+    String? q,
+    String? gear,
+    String? sort,
   }) async {
     final queryParams = <String, dynamic>{'feed': feed};
 
@@ -46,6 +49,16 @@ class PhotoService {
 
     if (userId != null && userId.isNotEmpty) {
       queryParams['user_id'] = userId;
+    }
+
+    if (q != null && q.trim().isNotEmpty) {
+      queryParams['q'] = q.trim();
+    }
+    if (gear != null && gear.isNotEmpty && gear != 'all' && gear != 'Other') {
+      queryParams['gear'] = gear;
+    }
+    if (sort != null && sort.isNotEmpty && sort != 'latest') {
+      queryParams['sort'] = sort;
     }
 
     final response = await apiService.get(
@@ -199,6 +212,38 @@ class PhotoService {
 
     final response = await apiService.multipart(
       AppConstants.photos,
+      method: 'POST',
+      fields: fields,
+      files: [multipartFile],
+      auth: true,
+    );
+
+    final data = response['data'] as Map<String, dynamic>;
+    return PhotoModel.fromJson(data);
+  }
+
+  /// Upload a short video with the same metadata fields as a photo.
+  Future<PhotoModel> uploadVideo({
+    required File videoFile,
+    required String title,
+    required int categoryId,
+    String? description,
+  }) async {
+    final multipartFile = await http.MultipartFile.fromPath(
+      'video',
+      videoFile.path,
+    );
+
+    final fields = <String, String>{
+      'title': title.trim(),
+      'id_category': categoryId.toString(),
+    };
+    if (description != null && description.trim().isNotEmpty) {
+      fields['description'] = description.trim();
+    }
+
+    final response = await apiService.multipart(
+      AppConstants.photosVideo,
       method: 'POST',
       fields: fields,
       files: [multipartFile],

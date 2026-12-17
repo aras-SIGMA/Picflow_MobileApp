@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/user_model.dart';
 import '../services/api_exception.dart';
@@ -23,11 +24,12 @@ class AuthState {
     AuthStatus? status,
     UserModel? user,
     String? errorMessage,
+    bool clearError = false,
   }) {
     return AuthState(
       status: status ?? this.status,
       user: user ?? this.user,
-      errorMessage: errorMessage,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }
@@ -121,13 +123,55 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  Future<bool> updateProfile({
+    String? fullName,
+    String? bio,
+    String? username,
+  }) async {
+    try {
+      final user = await _authService.updateProfile(
+        fullName: fullName,
+        bio: bio,
+        username: username,
+      );
+      state = state.copyWith(user: user, clearError: true);
+      return true;
+    } on ApiException catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        errorMessage: 'Gagal menyimpan profil. Silakan coba lagi.',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> updateAvatar(XFile file) async {
+    try {
+      final url = await _authService.uploadProfilePicture(file);
+      final user = state.user;
+      if (user != null) {
+        state = state.copyWith(
+          user: user.copyWith(profilePictureUrl: url),
+          clearError: true,
+        );
+      }
+      return true;
+    } on ApiException catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        errorMessage: 'Gagal mengunggah foto profil. Silakan coba lagi.',
+      );
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     state = state.copyWith(status: AuthStatus.loading);
     await _authService.logout();
-    state = state.copyWith(
-      status: AuthStatus.unauthenticated,
-      user: null,
-      errorMessage: null,
-    );
+    state = const AuthState(status: AuthStatus.unauthenticated);
   }
 }
