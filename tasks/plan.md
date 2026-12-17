@@ -39,12 +39,12 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 - [x] Admin bisa menghapus foto/komentar orang lain; role biasa tidak melihat tombolnya.
 
 ### Phase 4: Pencarian server-side
-- [ ] **Task 7** — Backend terima parameter `q`, `gear`, `sort` pada `GET /photos`.
-- [ ] **Task 8** — Flutter pakai parameter server dengan fallback client-side.
+- [x] **Task 7** — Backend terima parameter `q`, `gear`, `sort` pada `GET /photos`.
+- [x] **Task 8** — Flutter pakai parameter server dengan fallback client-side.
 
 **Checkpoint 4 (setelah Task 7–8)**
-- [ ] `npm test` di backend lolos; `flutter analyze` + `flutter test` lolos.
-- [ ] Hasil pencarian/urutan sama antara filter server dan fallback lokal.
+- [x] `npm test` di backend lolos; `flutter analyze` + `flutter test` lolos.
+- [x] Hasil pencarian/urutan sama antara filter server dan fallback lokal.
 
 ### Phase 5: Refresh token
 - [ ] **Task 9** — Daftarkan route `POST /auth/refresh` di backend.

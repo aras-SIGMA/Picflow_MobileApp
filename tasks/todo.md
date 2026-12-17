@@ -98,7 +98,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 
 ## Phase 4: Pencarian server-side
 
-### [ ] Task 7: Backend terima parameter `q`, `gear`, `sort`
+### [x] Task 7: Backend terima parameter `q`, `gear`, `sort`
 **Description:** Controller/model `GET /photos` membaca parameter baru dengan sort whitelist; parameter lama tetap kompatibel.
 **Acceptance criteria:**
 - [ ] `q`, `gear`, `sort` dibaca; `sort` dibatasi `newest|popular|most_commented`.
@@ -109,7 +109,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `backend/controllers/photoController.js`, `backend/models/photoModel.js`, `backend/docs/openapi.json`
 **Scope:** M
 
-### [ ] Task 8: Flutter pakai parameter server dengan fallback client-side
+### [x] Task 8: Flutter pakai parameter server dengan fallback client-side
 **Description:** Kirim parameter baru dari `getPhotos`, tetap bekerja bila backend belum mendukung.
 **Acceptance criteria:**
 - [ ] Parameter `q`, `gear`, `sort` dikirim saat tersedia.
@@ -120,7 +120,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/services/photo_service.dart`, `lib/providers/feed_provider.dart`, `lib/providers/search_provider.dart`, `test/search_filters_test.dart`
 **Scope:** M
 
-### [ ] Checkpoint 4
+### [x] Checkpoint 4
 - [ ] `npm test`, `flutter analyze`, `flutter test` lolos
 - [ ] Hasil server vs fallback lokal konsisten
 
