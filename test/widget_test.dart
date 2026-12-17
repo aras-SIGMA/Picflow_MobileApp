@@ -96,6 +96,45 @@ void main() {
     expect(find.text('Tandai dibaca'), findsNothing);
   });
 
+  testWidgets('ProfileScreen exposes category manager only to admins', (
+    WidgetTester tester,
+  ) async {
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'u1',
+                    username: 'creator',
+                    email: 'creator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            profileProvider.overrideWith(
+              (ref) => FakeProfileNotifier(const ProfileState()),
+            ),
+          ],
+          child: const MaterialApp(home: ProfileScreen()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await render('admin');
+    expect(find.byIcon(Icons.admin_panel_settings_outlined), findsOneWidget);
+
+    await render('user');
+    expect(find.byIcon(Icons.admin_panel_settings_outlined), findsNothing);
+  });
+
   testWidgets(
     'PicFlow renders MainNavigationShell with Feed when authenticated',
     (WidgetTester tester) async {

@@ -9,6 +9,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../utils/constants.dart';
 import '../../widgets/edit_photo_sheet.dart';
+import '../admin/category_management_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../photo_detail/photo_detail_screen.dart';
 
@@ -130,6 +131,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       appBar: AppBar(
         title: Text('Profil & Portofolio', style: AppTypography.subheading),
         actions: [
+          if (user?.isAdmin == true)
+            IconButton(
+              icon: const Icon(
+                Icons.admin_panel_settings_outlined,
+                color: AppColors.primary,
+              ),
+              tooltip: 'Kelola kategori',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CategoryManagementScreen(),
+                  ),
+                );
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.analytics_outlined, color: AppColors.primary),
             tooltip: 'Dashboard kreator',
