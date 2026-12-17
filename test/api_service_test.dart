@@ -69,4 +69,50 @@ void main() {
     );
     expect(paths, hasLength(2));
   });
+
+  test('auth endpoints never trigger a refresh', () async {
+    final paths = <String>[];
+    final api = ApiService(
+      storageService: _TestStorage(),
+      client: MockClient((request) async {
+        paths.add(request.url.path);
+        return _json(401, {'message': 'Invalid credentials'});
+      }),
+    );
+
+    await expectLater(
+      api.post('/auth/login', body: {}, auth: true),
+      throwsA(isA<ApiException>()),
+    );
+
+    expect(paths, hasLength(1));
+    expect(paths.single, endsWith('/auth/login'));
+  });
+
+  test('concurrent 401s share a single refresh request', () async {
+    final paths = <String>[];
+    final api = ApiService(
+      storageService: _TestStorage(),
+      client: MockClient((request) async {
+        paths.add(request.url.path);
+        if (request.url.path.endsWith('/auth/refresh')) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          return _json(200, {'message': 'Session refreshed'});
+        }
+        if (paths.where((p) => p.endsWith('/auth/refresh')).isEmpty &&
+            paths.length <= 2) {
+          return _json(401, {'message': 'Invalid or expired token'});
+        }
+        return _json(200, {'data': const []});
+      }),
+    );
+
+    await Future.wait([api.get('/photos'), api.get('/users/dashboard')]);
+
+    expect(paths.where((p) => p.endsWith('/auth/refresh')), hasLength(1));
+    expect(
+      paths.where((p) => p.endsWith('/photos') || p.endsWith('/users/dashboard')),
+      hasLength(4),
+    );
+  });
 }
