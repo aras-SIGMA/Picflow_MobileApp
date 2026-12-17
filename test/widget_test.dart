@@ -338,6 +338,65 @@ void main() {
     expect(find.text('Pinch to zoom (up to 4x)'), findsOneWidget);
   });
 
+  testWidgets('PhotoDetailScreen offers deletion only to admins on others photos', (
+    WidgetTester tester,
+  ) async {
+    const testPhoto = PhotoModel(
+      idPhoto: 42,
+      idUser: 'someone-else',
+      title: 'Community Photo',
+      imageUrl: 'https://example.com/community.jpg',
+      thumbnailUrl: 'https://example.com/community.jpg',
+      mediumUrl: 'https://example.com/community.jpg',
+      highResUrl: 'https://example.com/community.jpg',
+      isOwner: false,
+    );
+
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'admin-1',
+                    username: 'moderator',
+                    email: 'moderator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            commentsProvider(42).overrideWith(
+              (ref) => FakeCommentsNotifier(ref: ref),
+            ),
+            critiquesProvider(42).overrideWith(
+              (ref) => FakeCritiquesNotifier(),
+            ),
+          ],
+          child: MaterialApp(
+            home: PhotoDetailScreen(photoId: 42, initialPhoto: testPhoto),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await render('admin');
+    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Hapus (Admin)'), findsOneWidget);
+    expect(find.text('Edit Metadata'), findsNothing);
+
+    await render('user');
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
+  });
+
   testWidgets(
     'UploadPhotoScreen renders curation studio form and picker trigger',
     (WidgetTester tester) async {
