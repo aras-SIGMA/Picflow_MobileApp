@@ -21,6 +21,7 @@ class AppConstants {
   static const String me = '/auth/me';
   static const String profile = '/auth/profile';
   static const String authLogout = '/auth/logout';
+  static const String authProfilePicture = '/auth/profile-picture';
 
   // Category endpoints
   static const String categories = '/categories';
