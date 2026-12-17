@@ -264,6 +264,7 @@ class _CritiqueSectionState extends ConsumerState<CritiqueSection> {
     CritiqueModel critique, {
     required bool canEdit,
     required bool canDelete,
+    required bool isAdminModeration,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -340,9 +341,9 @@ class _CritiqueSectionState extends ConsumerState<CritiqueSection> {
                       size: 16,
                       color: AppColors.danger,
                     ),
-                    label: const Text(
-                      'Hapus',
-                      style: TextStyle(color: AppColors.danger),
+                    label: Text(
+                      isAdminModeration ? 'Hapus (Admin)' : 'Hapus',
+                      style: const TextStyle(color: AppColors.danger),
                     ),
                   ),
               ],
@@ -378,8 +379,8 @@ class _CritiqueSectionState extends ConsumerState<CritiqueSection> {
     final canWrite = authState.isAuthenticated && !widget.isPhotoOwner;
     final showForm =
         canWrite && (myCritique == null || _editingId == myCritique.idCritique);
-    final canDeleteAny =
-        widget.isPhotoOwner || authState.user?.isAdmin == true;
+    final isAdmin = authState.user?.isAdmin == true;
+    final canDeleteAny = widget.isPhotoOwner || isAdmin;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -440,6 +441,7 @@ class _CritiqueSectionState extends ConsumerState<CritiqueSection> {
                   critique,
                   canEdit: critique.isOwner,
                   canDelete: critique.isOwner || canDeleteAny,
+                  isAdminModeration: isAdmin && !critique.isOwner,
                 ),
               ),
           ],
