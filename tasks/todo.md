@@ -7,7 +7,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 
 ## Phase 1: Logout server & admin kategori
 
-### [ ] Task 1: Wire logout ke server
+### [x] Task 1: Wire logout ke server
 **Description:** Panggil `POST /auth/logout` sebelum token lokal dihapus; tetap logout secara lokal bila request gagal.
 **Acceptance criteria:**
 - [ ] Konstanta `authLogout` dan `AuthService.logout()` memanggil endpoint dengan `auth: true`, lalu menghapus token lokal.
@@ -18,7 +18,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/utils/constants.dart`, `lib/services/auth_service.dart`, `lib/providers/auth_provider.dart`, `test/auth_logout_test.dart`
 **Scope:** S
 
-### [ ] Task 2: Service + state kategori untuk operasi admin
+### [x] Task 2: Service + state kategori untuk operasi admin
 **Description:** CRUD kategori admin di service + notifier dengan refresh dan propagasi error backend.
 **Acceptance criteria:**
 - [ ] `createCategory`, `updateCategory`, `deleteCategory` memakai body `{ name }` dan endpoint `POST/PUT/DELETE /categories/:id`.
@@ -29,7 +29,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/utils/constants.dart`, `lib/services/category_service.dart` (baru), `lib/providers/categories_provider.dart`, `test/categories_provider_test.dart`
 **Scope:** M
 
-### [ ] Task 3: Layar kelola kategori admin + pintu masuk dari profil
+### [x] Task 3: Layar kelola kategori admin + pintu masuk dari profil
 **Description:** Daftar kategori, form tambah/sunting, konfirmasi hapus, error 409, pintu masuk khusus admin.
 **Acceptance criteria:**
 - [ ] Form nama validasi lokal minimal 1 karakter bukan whitespace.
@@ -40,7 +40,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/screens/admin/category_management_screen.dart` (baru), `lib/screens/profile/profile_screen.dart`, `test/widget_test.dart`
 **Scope:** M
 
-### [ ] Checkpoint 1
+### [x] Checkpoint 1
 - [ ] `flutter analyze` bersih, `flutter test` lolos
 - [ ] Alur logout dan CRUD kategori bekerja end-to-end
 - [ ] Review human sebelum lanjut
@@ -49,7 +49,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 
 ## Phase 2: Edit profil & avatar
 
-### [ ] Task 4: Service update profil + upload avatar
+### [x] Task 4: Service update profil + upload avatar
 **Description:** `updateProfile` dan `uploadProfilePicture` sesuai kontrak `PUT /auth/profile` dan `PUT /auth/profile-picture`.
 **Acceptance criteria:**
 - [ ] Update profil mengirim hanya field yang diisi; `data` dipetakan ke `UserModel`.
@@ -60,7 +60,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/utils/constants.dart`, `lib/services/auth_service.dart`, `test/profile_update_test.dart`
 **Scope:** S
 
-### [ ] Task 5: UI edit profil & pilih avatar dengan validasi
+### [x] Task 5: UI edit profil & pilih avatar dengan validasi
 **Description:** Sheet edit profil dari kartu profil, pilih gambar via `image_picker`, validasi lokal identik dengan backend.
 **Acceptance criteria:**
 - [ ] `full_name` ≤ 100, `bio` ≤ 500, `username` 3–30 dan `[a-zA-Z0-9_]`.
@@ -71,7 +71,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/widgets/edit_profile_sheet.dart` (baru), `lib/providers/auth_provider.dart`, `lib/screens/profile/profile_screen.dart`, `test/widget_test.dart`
 **Scope:** M
 
-### [ ] Checkpoint 2
+### [x] Checkpoint 2
 - [ ] `flutter analyze` bersih, `flutter test` lolos
 - [ ] Simpan profil + ganti avatar terverifikasi manual
 

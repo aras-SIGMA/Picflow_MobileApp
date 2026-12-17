@@ -14,22 +14,22 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 ## Task List
 
 ### Phase 1: Logout server & admin kategori
-- [ ] **Task 1** — Wire logout ke server (`POST /auth/logout`).
-- [ ] **Task 2** — Service + state kategori untuk operasi admin.
-- [ ] **Task 3** — Layar kelola kategori admin + pintu masuk dari profil.
+- [x] **Task 1** — Wire logout ke server (`POST /auth/logout`).
+- [x] **Task 2** — Service + state kategori untuk operasi admin.
+- [x] **Task 3** — Layar kelola kategori admin + pintu masuk dari profil.
 
 **Checkpoint 1 (setelah Task 1–3)**
-- [ ] `flutter analyze` bersih, `flutter test` lolos.
-- [ ] Logout memanggil endpoint server lalu menghapus token lokal.
-- [ ] Admin bisa create/edit/delete kategori; non-admin tidak melihat pintu masuknya.
+- [x] `flutter analyze` bersih, `flutter test` lolos.
+- [x] Logout memanggil endpoint server lalu menghapus token lokal.
+- [x] Admin bisa create/edit/delete kategori; non-admin tidak melihat pintu masuknya.
 
 ### Phase 2: Edit profil & avatar
-- [ ] **Task 4** — Service update profil + upload avatar.
-- [ ] **Task 5** — UI edit profil & pilih avatar dengan validasi.
+- [x] **Task 4** — Service update profil + upload avatar.
+- [x] **Task 5** — UI edit profil & pilih avatar dengan validasi.
 
 **Checkpoint 2 (setelah Task 4–5)**
-- [ ] `flutter analyze` bersih, `flutter test` lolos.
-- [ ] Perubahan nama/bio/username dan avatar tampil setelah disimpan.
+- [x] `flutter analyze` bersih, `flutter test` lolos.
+- [x] Perubahan nama/bio/username dan avatar tampil setelah disimpan.
 
 ### Phase 3: Moderasi admin
 - [ ] **Task 6** — Kontrol moderasi admin untuk foto & komentar (+ audit kritik).
