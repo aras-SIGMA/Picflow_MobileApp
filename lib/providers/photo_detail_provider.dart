@@ -4,6 +4,7 @@ import '../models/photo_model.dart';
 import '../services/api_exception.dart';
 import '../services/photo_service.dart';
 import 'feed_provider.dart';
+import 'profile_provider.dart';
 
 class PhotoDetailState {
   final PhotoModel? photo;
@@ -69,6 +70,25 @@ class PhotoDetailNotifier extends StateNotifier<PhotoDetailState> {
         isLoading: false,
         errorMessage: 'Gagal memuat detail foto. Silakan coba lagi.',
       );
+    }
+  }
+
+  /// Admin deletion of someone else's photo. Owners keep the existing
+  /// ProfileNotifier flow, which also removes the item from their portfolio.
+  Future<bool> deleteAsAdmin() async {
+    try {
+      await photoService.deletePhoto(photoId);
+      ref.invalidate(feedProvider);
+      ref.invalidate(profileProvider);
+      return true;
+    } on ApiException catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        errorMessage: 'Gagal menghapus foto. Silakan coba lagi.',
+      );
+      return false;
     }
   }
 
