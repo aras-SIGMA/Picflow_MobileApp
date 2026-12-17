@@ -20,9 +20,11 @@ class AppConstants {
   static const String login = '/auth/login';
   static const String me = '/auth/me';
   static const String profile = '/auth/profile';
+  static const String authLogout = '/auth/logout';
 
   // Category endpoints
   static const String categories = '/categories';
+  static String category(dynamic id) => '/categories/$id';
 
   // Realtime endpoint
   static const String realtimeStream = '/realtime/stream';
