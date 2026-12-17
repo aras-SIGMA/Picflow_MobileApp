@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/photo_model.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/photo_detail_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/app_colors.dart';
@@ -63,9 +64,10 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
     );
   }
 
-  void _confirmDelete(PhotoModel photo) {
+  void _confirmDelete(PhotoModel photo, {required bool isAdmin}) {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final isModeration = isAdmin && !photo.isOwner;
 
     showDialog(
       context: context,
@@ -74,11 +76,16 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
           children: [
             const Icon(Icons.delete_forever_rounded, color: AppColors.danger),
             const SizedBox(width: 8),
-            Text('Hapus Karya Foto', style: AppTypography.subheading),
+            Text(
+              isModeration ? 'Hapus sebagai Admin' : 'Hapus Karya Foto',
+              style: AppTypography.subheading,
+            ),
           ],
         ),
         content: Text(
-          'Apakah Anda yakin ingin menghapus "${photo.title}"? Tindakan ini bersifat permanen.',
+          isModeration
+              ? 'Hapus "${photo.title}"? Tindakan admin akan dicatat dan foto akan hilang dari feed.'
+              : 'Apakah Anda yakin ingin menghapus "${photo.title}"? Tindakan ini bersifat permanen.',
           style: AppTypography.bodyRegular,
         ),
         actions: [
@@ -96,14 +103,22 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
             ),
             onPressed: () async {
               Navigator.pop(ctx);
-              final success = await ref
-                  .read(profileProvider.notifier)
-                  .deletePhoto(photo.idPhoto);
+              final success = isModeration
+                  ? await ref
+                        .read(photoDetailProvider(widget.photoId).notifier)
+                        .deleteAsAdmin()
+                  : await ref
+                        .read(profileProvider.notifier)
+                        .deletePhoto(photo.idPhoto);
               if (success && mounted) {
                 navigator.pop();
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Karya foto berhasil dihapus.'),
+                  SnackBar(
+                    content: Text(
+                      isModeration
+                          ? 'Foto dihapus oleh admin.'
+                          : 'Karya foto berhasil dihapus.',
+                    ),
                     backgroundColor: AppColors.textMain,
                   ),
                 );
@@ -120,6 +135,7 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
   Widget build(BuildContext context) {
     final detailState = ref.watch(photoDetailProvider(widget.photoId));
     final photo = detailState.photo ?? widget.initialPhoto;
+    final isAdmin = ref.watch(authProvider).user?.isAdmin == true;
 
     return Scaffold(
       appBar: AppBar(
@@ -140,7 +156,7 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
               tooltip: 'Bagikan Metadata',
               onPressed: () => _copyShareDetails(photo),
             ),
-          if (photo != null && photo.isOwner)
+          if (photo != null && (photo.isOwner || isAdmin))
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded, size: 20),
               color: AppColors.canvas,
@@ -160,24 +176,25 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
                     },
                   );
                 } else if (val == 'delete') {
-                  _confirmDelete(photo);
+                  _confirmDelete(photo, isAdmin: isAdmin);
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.edit_outlined,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text('Edit Metadata', style: AppTypography.bodyRegular),
-                    ],
+                if (photo.isOwner)
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text('Edit Metadata', style: AppTypography.bodyRegular),
+                      ],
+                    ),
                   ),
-                ),
                 PopupMenuItem(
                   value: 'delete',
                   child: Row(
@@ -189,7 +206,9 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Hapus Foto',
+                        isAdmin && !photo.isOwner
+                            ? 'Hapus (Admin)'
+                            : 'Hapus Foto',
                         style: AppTypography.bodyRegular.copyWith(
                           color: AppColors.danger,
                         ),
