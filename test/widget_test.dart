@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:picflow_mobile/main.dart';
 import 'package:picflow_mobile/models/app_notification.dart';
 import 'package:picflow_mobile/models/category_model.dart';
@@ -24,6 +25,7 @@ import 'package:picflow_mobile/services/photo_service.dart';
 import 'package:picflow_mobile/services/realtime_service.dart';
 import 'package:picflow_mobile/services/storage_service.dart';
 import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
+import 'package:picflow_mobile/widgets/edit_profile_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
 import 'package:picflow_mobile/widgets/notification_bell.dart';
 
@@ -94,6 +96,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tandai dibaca'), findsNothing);
+  });
+
+  testWidgets('EditProfileSheet validates username before saving', (
+    WidgetTester tester,
+  ) async {
+    const user = UserModel(
+      idUser: 'u1',
+      username: 'lens',
+      email: 'lens@picflow.studio',
+      role: 'user',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(
+            (ref) => FakeAuthNotifier(
+              const AuthState(status: AuthStatus.authenticated, user: user),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: EditProfileSheet(user: user)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Sunting Profil'), findsOneWidget);
+    expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+
+    final usernameField = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField && widget.decoration?.labelText == 'Username',
+    );
+    await tester.enterText(usernameField, 'ab');
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pump();
+
+    expect(find.text('Username harus 3–30 karakter.'), findsOneWidget);
   });
 
   testWidgets('ProfileScreen exposes category manager only to admins', (
@@ -597,6 +639,16 @@ class FakeAuthNotifier extends StateNotifier<AuthState>
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<bool> updateProfile({
+    String? fullName,
+    String? bio,
+    String? username,
+  }) async => true;
+
+  @override
+  Future<bool> updateAvatar(XFile file) async => true;
 }
 
 class FakeFeedNotifier extends StateNotifier<FeedState>
