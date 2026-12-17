@@ -24,6 +24,7 @@ import 'package:picflow_mobile/services/api_service.dart';
 import 'package:picflow_mobile/services/photo_service.dart';
 import 'package:picflow_mobile/services/realtime_service.dart';
 import 'package:picflow_mobile/services/storage_service.dart';
+import 'package:picflow_mobile/widgets/comment_section.dart';
 import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
 import 'package:picflow_mobile/widgets/edit_profile_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
@@ -336,6 +337,56 @@ void main() {
     expect(find.text('8'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('Pinch to zoom (up to 4x)'), findsOneWidget);
+  });
+
+  testWidgets('CommentSection exposes delete action to admins on others comments', (
+    WidgetTester tester,
+  ) async {
+    const comment = CommentModel(
+      idComment: 'c1',
+      idPhoto: '42',
+      idUser: 'u9',
+      content: 'Nice composition',
+      user: CommentUser(idUser: 'u9', username: 'other'),
+      isOwner: false,
+    );
+
+    Future<void> render(String role) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(role),
+          overrides: [
+            authProvider.overrideWith(
+              (ref) => FakeAuthNotifier(
+                AuthState(
+                  status: AuthStatus.authenticated,
+                  user: UserModel(
+                    idUser: 'admin-1',
+                    username: 'moderator',
+                    email: 'moderator@picflow.studio',
+                    role: role,
+                  ),
+                ),
+              ),
+            ),
+            commentsProvider(42).overrideWith(
+              (ref) => _StaticCommentsNotifier(ref: ref, items: [comment]),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: CommentSection(photoId: 42)),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await render('admin');
+    expect(find.text('Nice composition'), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+
+    await render('user');
+    expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
   });
 
   testWidgets('PhotoDetailScreen offers deletion only to admins on others photos', (
@@ -748,6 +799,18 @@ class _EmptyCommentsPhotoService extends PhotoService {
 class FakeCommentsNotifier extends CommentsNotifier {
   FakeCommentsNotifier({required super.ref})
     : super(photoService: _EmptyCommentsPhotoService(), photoId: 42);
+}
+
+class _StaticCommentsNotifier extends CommentsNotifier {
+  _StaticCommentsNotifier({required super.ref, required this.items})
+    : super(photoService: _EmptyCommentsPhotoService(), photoId: 42) {
+    state = CommentsState(comments: items);
+  }
+
+  final List<CommentModel> items;
+
+  @override
+  Future<void> fetchComments() async {}
 }
 
 class _EmptyCritiquesPhotoService extends PhotoService {
