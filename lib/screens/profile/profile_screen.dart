@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/photo_model.dart';
+import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_typography.dart';
 import '../../utils/constants.dart';
 import '../../widgets/edit_photo_sheet.dart';
+import '../../widgets/edit_profile_sheet.dart';
 import '../admin/category_management_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../photo_detail/photo_detail_screen.dart';
@@ -357,6 +359,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                       ),
+                      if (user is UserModel)
+                        IconButton(
+                          icon: const Icon(
+                            Icons.edit_outlined,
+                            color: AppColors.primary,
+                          ),
+                          tooltip: 'Sunting profil',
+                          onPressed: () =>
+                              EditProfileSheet.show(context, user: user),
+                        ),
                     ],
                   ),
                 ),
