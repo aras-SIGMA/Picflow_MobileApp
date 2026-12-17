@@ -124,10 +124,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> logout() async {
     state = state.copyWith(status: AuthStatus.loading);
     await _authService.logout();
-    state = state.copyWith(
-      status: AuthStatus.unauthenticated,
-      user: null,
-      errorMessage: null,
-    );
+    state = const AuthState(status: AuthStatus.unauthenticated);
   }
 }
