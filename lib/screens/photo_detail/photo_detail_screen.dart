@@ -14,6 +14,7 @@ import '../../widgets/comment_section.dart';
 import '../../widgets/critique_section.dart';
 import '../../widgets/edit_photo_sheet.dart';
 import '../../widgets/exif_metadata_panel.dart';
+import '../../widgets/video_player_widget.dart';
 import '../profile/creator_profile_screen.dart';
 
 class PhotoDetailScreen extends ConsumerStatefulWidget {
@@ -324,7 +325,13 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
                     minScale: 1.0,
                     maxScale: 4.0,
                     clipBehavior: Clip.hardEdge,
-                    child: CachedNetworkImage(
+                    child: photo.isVideo && photo.videoUrl != null
+                        ? VideoPlayerWidget(
+                            videoUrl: photo.videoUrl!,
+                            posterUrl: targetImageUrl,
+                            fit: BoxFit.contain,
+                          )
+                        : CachedNetworkImage(
                       imageUrl: targetImageUrl,
                       fit: BoxFit.contain,
                       memCacheWidth: 2048,

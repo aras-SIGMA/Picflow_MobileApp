@@ -7,6 +7,7 @@ import '../providers/feed_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_typography.dart';
 import '../utils/constants.dart';
+import 'video_player_widget.dart';
 
 class PhotoCard extends ConsumerWidget {
   final PhotoModel photo;
@@ -144,7 +145,13 @@ class PhotoCard extends ConsumerWidget {
                   : 4 / 3,
               child: Container(
                 color: AppColors.imagePlaceholder,
-                child: CachedNetworkImage(
+                child: photo.isVideo && photo.videoUrl != null
+                    ? VideoPlayerWidget(
+                        videoUrl: photo.videoUrl!,
+                        posterUrl: imageTargetUrl,
+                        fit: BoxFit.cover,
+                      )
+                    : CachedNetworkImage(
                   imageUrl: imageTargetUrl,
                   fit: BoxFit.cover,
                   memCacheWidth: 1080,

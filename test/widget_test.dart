@@ -30,6 +30,7 @@ import 'package:picflow_mobile/widgets/edit_photo_sheet.dart';
 import 'package:picflow_mobile/widgets/edit_profile_sheet.dart';
 import 'package:picflow_mobile/widgets/exif_metadata_panel.dart';
 import 'package:picflow_mobile/widgets/notification_bell.dart';
+import 'package:picflow_mobile/widgets/video_player_widget.dart';
 
 void main() {
   testWidgets('PicFlow auth gate renders login screen when unauthenticated', (
@@ -338,6 +339,44 @@ void main() {
     expect(find.text('8'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('Pinch to zoom (up to 4x)'), findsOneWidget);
+  });
+
+  testWidgets('PhotoDetailScreen shows an inline player for video posts', (
+    WidgetTester tester,
+  ) async {
+    const videoPhoto = PhotoModel(
+      idPhoto: 43,
+      idUser: 'u10',
+      title: 'City walk',
+      imageUrl: 'https://example.com/poster.jpg',
+      thumbnailUrl: 'https://example.com/poster.jpg',
+      mediumUrl: 'https://example.com/poster.jpg',
+      highResUrl: 'https://example.com/poster.jpg',
+      mediaType: 'video',
+      videoUrl: 'https://example.com/clip.mp4',
+      duration: 12.5,
+      creator: PhotoCreator(idUser: 'u10', username: 'creator'),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          commentsProvider(43).overrideWith(
+            (ref) => FakeCommentsNotifier(ref: ref),
+          ),
+          critiquesProvider(43).overrideWith(
+            (ref) => FakeCritiquesNotifier(),
+          ),
+        ],
+        child: MaterialApp(
+          home: PhotoDetailScreen(photoId: 43, initialPhoto: videoPhoto),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    expect(find.byType(VideoPlayerWidget), findsOneWidget);
+    expect(find.text('City walk'), findsAtLeastNWidgets(1));
   });
 
   testWidgets('CritiqueSection lets admins delete critiques from other users', (
