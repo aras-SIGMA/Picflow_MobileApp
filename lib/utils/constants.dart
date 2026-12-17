@@ -24,6 +24,8 @@ class AppConstants {
   static const String authRefresh = '/auth/refresh';
   static const String authProfilePicture = '/auth/profile-picture';
 
+  static const String photosVideo = '/photos/video';
+
   // Category endpoints
   static const String categories = '/categories';
   static String category(dynamic id) => '/categories/$id';

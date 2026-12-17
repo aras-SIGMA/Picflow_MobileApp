@@ -34,6 +34,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
   }
 
   void _showImagePickerModal() {
+    final isVideo = ref.read(uploadProvider).isVideo;
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.canvas,
@@ -48,10 +49,15 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Pilih Sumber Foto', style: AppTypography.heading),
+                Text(
+                  isVideo ? 'Pilih Sumber Video' : 'Pilih Sumber Foto',
+                  style: AppTypography.heading,
+                ),
                 const SizedBox(height: 8),
                 Text(
-                  'Gunakan foto asli untuk mempertahankan metadata teknis kamera (EXIF).',
+                  isVideo
+                      ? 'Pilih video pendek maksimal 60 detik dan 100MB.'
+                      : 'Gunakan foto asli untuk mempertahankan metadata teknis kamera (EXIF).',
                   style: AppTypography.caption,
                 ),
                 const SizedBox(height: 20),
@@ -68,7 +74,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                     ),
                   ),
                   title: Text(
-                    'Ambil Foto dari Kamera',
+                    isVideo ? 'Ambil Video dari Kamera' : 'Ambil Foto dari Kamera',
                     style: AppTypography.subheading,
                   ),
                   subtitle: Text(
@@ -77,9 +83,12 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                   ),
                   onTap: () {
                     Navigator.pop(context);
-                    ref
-                        .read(uploadProvider.notifier)
-                        .pickImage(ImageSource.camera);
+                    final notifier = ref.read(uploadProvider.notifier);
+                    if (isVideo) {
+                      notifier.pickVideo(ImageSource.camera);
+                    } else {
+                      notifier.pickImage(ImageSource.camera);
+                    }
                   },
                 ),
                 const SizedBox(height: 8),
@@ -105,9 +114,12 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                   ),
                   onTap: () {
                     Navigator.pop(context);
-                    ref
-                        .read(uploadProvider.notifier)
-                        .pickImage(ImageSource.gallery);
+                    final notifier = ref.read(uploadProvider.notifier);
+                    if (isVideo) {
+                      notifier.pickVideo(ImageSource.gallery);
+                    } else {
+                      notifier.pickImage(ImageSource.gallery);
+                    }
                   },
                 ),
               ],
@@ -165,7 +177,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
           if (uploadState.selectedImage != null && !uploadState.isUploading)
             IconButton(
               icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-              tooltip: 'Hapus Foto',
+              tooltip: uploadState.isVideo ? 'Hapus Video' : 'Hapus Foto',
               onPressed: () {
                 ref.read(uploadProvider.notifier).clearImage();
               },
@@ -180,8 +192,18 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Media type toggle
+                _buildMediaTypeToggle(
+                  uploadState.isVideo,
+                  uploadState.isUploading,
+                ),
+                const SizedBox(height: 16),
+
                 // Image Picker Container
-                _buildImagePicker(uploadState.selectedImage),
+                _buildImagePicker(
+                  uploadState.selectedImage,
+                  uploadState.isVideo,
+                ),
                 const SizedBox(height: 24),
 
                 // Error Banner if present
@@ -238,7 +260,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                 const SizedBox(height: 20),
 
                 // EXIF Notice Tip
-                _buildExifNotice(),
+                _buildMediaNotice(uploadState.isVideo),
                 const SizedBox(height: 32),
 
                 // Submit Button
@@ -248,7 +270,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: uploadState.isUploading
-                      ? const Row(
+                      ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             SizedBox(
@@ -260,7 +282,11 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                               ),
                             ),
                             SizedBox(width: 12),
-                            Text('Mengunggah & Mengekstrak EXIF...'),
+                            Text(
+                              uploadState.isVideo
+                                  ? 'Mengunggah Video...'
+                                  : 'Mengunggah & Mengekstrak EXIF...',
+                            ),
                           ],
                         )
                       : const Row(
@@ -281,7 +307,32 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
     );
   }
 
-  Widget _buildImagePicker(File? selectedImage) {
+  Widget _buildMediaTypeToggle(bool isVideo, bool isUploading) {
+    return SegmentedButton<String>(
+      segments: [
+        ButtonSegment(
+          value: 'image',
+          label: Text('Foto'),
+          icon: Icon(Icons.photo_outlined),
+        ),
+        ButtonSegment(
+          value: 'video',
+          label: Text('Video'),
+          icon: Icon(Icons.videocam_outlined),
+        ),
+      ],
+      selected: {isVideo ? 'video' : 'image'},
+      onSelectionChanged: isUploading
+          ? null
+          : (selection) {
+              ref
+                  .read(uploadProvider.notifier)
+                  .setMediaType(selection.contains('video'));
+            },
+    );
+  }
+
+  Widget _buildImagePicker(File? selectedImage, bool isVideo) {
     if (selectedImage == null) {
       return GestureDetector(
         onTap: _showImagePickerModal,
@@ -306,21 +357,28 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                   color: AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.add_photo_alternate_outlined,
+                child: Icon(
+                  isVideo
+                      ? Icons.video_call_outlined
+                      : Icons.add_photo_alternate_outlined,
                   size: 32,
                   color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Sentuh untuk Memilih Foto',
+                isVideo
+                    ? 'Sentuh untuk Memilih Video'
+                    : 'Sentuh untuk Memilih Foto',
                 style: AppTypography.subheading,
               ),
               const SizedBox(height: 6),
               Text(
-                'Mendukung JPG, JPEG, PNG (Maks 10MB)',
+                isVideo
+                    ? 'Mendukung MP4, MOV, WEBM (Maks 100MB, 60 detik)'
+                    : 'Mendukung JPG, JPEG, PNG (Maks 10MB)',
                 style: AppTypography.caption,
+                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -343,22 +401,35 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
             child: Stack(
               fit: StackFit.passthrough,
               children: [
-                Image.file(
-                  selectedImage,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      height: 200,
-                      color: AppColors.surfaceSubtle,
-                      child: Center(
-                        child: Text(
-                          'Gagal menampilkan preview',
-                          style: AppTypography.caption,
-                        ),
+                if (isVideo)
+                  Container(
+                    height: 200,
+                    color: Colors.black,
+                    child: const Center(
+                      child: Icon(
+                        Icons.play_circle_outline,
+                        size: 56,
+                        color: Colors.white70,
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  )
+                else
+                  Image.file(
+                    selectedImage,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        height: 200,
+                        color: AppColors.surfaceSubtle,
+                        child: Center(
+                          child: Text(
+                            'Gagal menampilkan preview',
+                            style: AppTypography.caption,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 Positioned(
                   bottom: 8,
                   right: 8,
@@ -383,7 +454,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Ganti Foto',
+                              isVideo ? 'Ganti Video' : 'Ganti Foto',
                               style: AppTypography.metadata.copyWith(
                                 color: Colors.white,
                               ),
@@ -536,7 +607,7 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
     );
   }
 
-  Widget _buildExifNotice() {
+  Widget _buildMediaNotice(bool isVideo) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -554,12 +625,14 @@ class _UploadPhotoScreenState extends ConsumerState<UploadPhotoScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ekstraksi Otomatis EXIF',
+                  isVideo ? 'Video di Feed yang Sama' : 'Ekstraksi Otomatis EXIF',
                   style: AppTypography.subheading.copyWith(fontSize: 13),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Sistem akan otomatis mengekstrak metadata kamera (Make, Model, Lensa, Aperture, Shutter, ISO) langsung dari file foto tanpa perlu diinput manual.',
+                  isVideo
+                      ? 'Video tampil berdampingan dengan foto. Poster frame dibuat otomatis agar tetap terlihat di perangkat lama; durasi maksimal 60 detik.'
+                      : 'Sistem akan otomatis mengekstrak metadata kamera (Make, Model, Lensa, Aperture, Shutter, ISO) langsung dari file foto tanpa perlu diinput manual.',
                   style: AppTypography.caption.copyWith(
                     color: AppColors.textMuted,
                   ),
