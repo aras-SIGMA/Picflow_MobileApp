@@ -157,19 +157,19 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 
 ## Phase 6: Fitur besar (blocker)
 
-### [ ] Task 11: Video — schema & model backend **[BLOCKED: keputusan produk]**
-**Acceptance criteria:** [ ] skema disetujui [ ] model sesuai kontrak [ ] upload gambar existing tidak berubah [ ] keputusan dicatat di PRD
-**Verification:** [ ] `npm test` [ ] review human
-**Dependencies:** Keputusan produk (PRD saat ini meniadakan video)
-**Files:** `backend/.md/DB/schema.md`, `backend/models/videoModel.js` (baru), `.md/PRD/PRD.md`
+### [x] Task 11: Video — schema & model backend
+**Acceptance criteria:** [x] skema disetujui di PRD US-10 [x] model sesuai kontrak [x] upload gambar existing tidak berubah [x] keputusan dicatat di PRD
+**Verification:** [x] `npm test` [x] `node --test test/video.test.mjs`
+**Dependencies:** Keputusan produk (disetujui 17 Des 2026)
+**Files:** `.md/DB/schema.md`, `backend/models/videoModel.js` (baru), `.md/PRD/PRD.md`, `backend/models/photoModel.js`
 **Scope:** M
 
-### [ ] Task 12: Video — endpoint upload + integrasi mobile **[BLOCKED: Task 11]**
-**Acceptance criteria:** [ ] upload video + thumbnail [ ] feed/detail memutar video [ ] `npm test` & `flutter test` lolos
-**Verification:** [ ] `npm test` [ ] `flutter test test/widget_test.dart`
+### [x] Task 12: Video — endpoint upload + integrasi mobile
+**Acceptance criteria:** [x] upload video + poster frame [x] feed/detail memutar video [x] `npm test` & `flutter test` lolos
+**Verification:** [x] `npm test` [x] `node --test test/video.test.mjs` [x] `flutter test`
 **Dependencies:** Task 11
-**Files:** `backend/middleware/uploadMiddleware.js`, `backend/routes/photoRoutes.js`, `backend/controllers/photoController.js`, `lib/screens/photo_detail/photo_detail_screen.dart`, `lib/widgets/video_player_widget.dart` (baru)
-**Scope:** L — pecah lagi saat dimulai
+**Files:** `backend/middleware/uploadMiddleware.js`, `backend/middleware/videoSignature.js`, `backend/middleware/errorHandler.js`, `backend/routes/photoRoutes.js`, `backend/controllers/photoController.js`, `backend/docs/openapi.json`, `lib/models/photo_model.dart`, `lib/services/photo_service.dart`, `lib/providers/upload_provider.dart`, `lib/screens/upload/upload_photo_screen.dart`, `lib/widgets/video_player_widget.dart` (baru), `lib/widgets/photo_card.dart`, `lib/screens/photo_detail/photo_detail_screen.dart`
+**Scope:** L — dipecah menjadi 8 commit atomik
 
 ### [ ] Task 13: Push notification — device token & dispatch backend **[BLOCKED]**
 **Acceptance criteria:** [ ] endpoint token + hapus saat logout [ ] event memicu push tanpa ubah SSE [ ] keputusan vendor dicatat
@@ -185,8 +185,10 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `pubspec.yaml`, `lib/main.dart`, `lib/services/push_service.dart` (baru), `lib/providers/auth_provider.dart`, `test/widget_test.dart`
 **Scope:** L — pecah lagi saat dimulai
 
-### [ ] Checkpoint 6
-- [ ] Tidak ada task Fase 6 yang dimulai tanpa konfirmasi produk + endpoint backend siap
+### [x] Checkpoint 6 (video)
+- [x] Konfirmasi produk tertulis di PRD sebelum Task 11–12 dimulai
+- [x] `npm test`, `flutter analyze`, `flutter test` lolos (49 test Flutter)
+- [ ] Task 13–14 (push FCM) masih tertahan: butuh keputusan vendor + kredensial
 
 ---
 

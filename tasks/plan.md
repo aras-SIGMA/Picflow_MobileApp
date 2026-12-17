@@ -9,7 +9,7 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 - **Slicing vertikal.** Setiap task menghasilkan satu alur yang bisa dipakai dan diuji (service + state + UI + test), bukan "semua service dulu, baru semua UI".
 - **Pertahankan pola yang ada:** Riverpod `StateNotifierProvider`/`FutureProvider`, `ApiService` untuk HTTP, `StorageService` untuk JWT, `flutter_secure_storage`, `image_picker`, `AppColors`/`AppTypography`.
 - **Commit atomik per task** ke `develop`, dengan `flutter analyze` dan `flutter test` hijau sebelum push. Backend memakai `npm test` (`node --test test/security.test.mjs`).
-- **Pencarian tetap client-side** sampai backend benar-benar menerima parameter `q`/`gear`/`sort` (Fase 4). OpenAPI yang menyebutkan gear/search tidak sesuai implementasi (`photoController.js:95-99`).
+- **Pencarian server-side dengan fallback client-side.** Backend menerima `q`/`gear`/`sort` (Fase 4); filter lokal tetap dipakai untuk server lama.
 
 ## Task List
 
@@ -55,13 +55,15 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 - [x] 401 memicu satu refresh + satu retry; tidak ada loop, SSE tidak ikut di-refresh.
 
 ### Phase 6: Fitur besar (butuh keputusan / blocker)
-- [ ] **Task 11** — Video: schema & model backend. **[BLOCKED: keputusan produk]**
-- [ ] **Task 12** — Video: endpoint upload + integrasi mobile. **[BLOCKED: Task 11]**
+- [x] **Task 11** — Video: schema & model backend. **(keputusan produk disetujui 17 Des 2026)**
+- [x] **Task 12** — Video: endpoint upload + integrasi mobile.
 - [ ] **Task 13** — Push notification: device token & dispatch backend. **[BLOCKED: keputusan produk]**
 - [ ] **Task 14** — Push notification: klien FCM Flutter. **[BLOCKED: Task 13]**
 
-**Checkpoint 6**
-- [ ] Tidak ada task Fase 6 yang dikerjakan tanpa konfirmasi produk dan keberadaan endpoint backend.
+**Checkpoint 6 (video)**
+- [x] Video tidak dikerjakan sebelum keputusan produk tertulis di PRD.
+- [x] `npm test` dan `flutter test` lolos; upload & pemutaran video terverifikasi.
+- [ ] Push FCM masih menunggu keputusan vendor + kredensial; tidak dimulai tanpa konfirmasi.
 
 ## Detail Task
 
@@ -325,11 +327,11 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 | Hapus kategori yang masih dipakai foto → 409 | Medium | Tampilkan pesan spesifik, jangan hapus dari daftar lokal sebelum server mengonfirmasi. |
 | Upload avatar ditolak karena magic-byte mismatch | Medium | Validasi ekstensi + MIME + ukuran di client sebelum request; tampilkan pesan backend apa adanya. |
 | Refresh 401 berulang / loop | High | Satu refresh + satu retry maksimal, skip jalur SSE, uji dengan `MockClient`. |
-| Video bertentangan dengan PRD yang meniadakan video | High | Task 11–12 tidak dimulai sebelum keputusan produk tertulis. |
+| Video bertentangan dengan PRD lama yang meniadakan video | Resolved | PRD US-10 disetujui 17 Des 2026 sebelum Task 11–12 dimulai; audio murni tetap tidak didukung. |
 | Perubahan backend search merusak feed lama | Medium | Parameter baru opsional; default tetap `feed=explore`, uji regresi `npm test`. |
 
 ## Open Questions
-- Apakah fitur **video** benar-benar diinginkan? PRD saat ini menuliskan "Tidak mendukung upload format video pendek atau audio" — perlu keputusan tertulis sebelum Task 11.
+- **Video: selesai.** Berdasarkan keputusan user 17 Des 2026, PRD US-10 menggantikan non-goal lama. Format mp4/mov/webm, maks 100 MB / 60 detik, feed yang sama dengan foto.
 - Apakah notifikasi harus **push native (FCM)** atau cukup SSE saat aplikasi aktif? FCM memerlukan kredensial dan izin tambahan.
 - Apakah mobile perlu **edit kategori** (backend punya `PUT`), sementara web hanya menyediakan create/delete? Rencana ini mengasumsikan ya.
 - Bookmark/save, report, messaging, forgot password, email verification, dan OAuth **tidak memiliki backend maupun spesifikasi produk**. Belum dijadikan task; butuh keputusan scope terlebih dahulu.
