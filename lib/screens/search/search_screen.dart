@@ -48,6 +48,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.initState();
     _query = widget.initialQuery.trim();
     _controller = TextEditingController(text: _query);
+    _syncServerFilters();
+  }
+
+  /// Push committed filter values to the server query. Free-text typing stays
+  /// local until submit to avoid one request per keystroke.
+  void _syncServerFilters() {
+    ref.read(searchApiFiltersProvider.notifier).state = SearchApiFilters(
+      query: _query.trim(),
+      gear: _gear,
+      sort: _sort,
+    );
   }
 
   @override
@@ -61,6 +72,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _clearQuery() {
     _controller.clear();
     _setQuery('');
+    _syncServerFilters();
   }
 
   void _showCreatorPhotos(CreatorSearchResult creator) {
@@ -69,6 +81,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       _controller.text = creator.username;
       _tab = 0;
     });
+    _syncServerFilters();
   }
 
   Widget _buildDropdown({
@@ -149,7 +162,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               value: _gear,
               values: ['all', ...searchGearBrands],
               labels: gearLabels,
-              onChanged: (value) => setState(() => _gear = value ?? 'all'),
+              onChanged: (value) {
+                setState(() => _gear = value ?? 'all');
+                _syncServerFilters();
+              },
             ),
             const SizedBox(width: 8),
             _buildDropdown(
@@ -157,7 +173,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               value: _sort,
               values: searchSortOptions,
               labels: sortLabels,
-              onChanged: (value) => setState(() => _sort = value ?? 'latest'),
+              onChanged: (value) {
+                setState(() => _sort = value ?? 'latest');
+                _syncServerFilters();
+              },
             ),
           ],
         ),
@@ -186,6 +205,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             onPressed: () {
               _controller.text = suggestion;
               _setQuery(suggestion);
+              _syncServerFilters();
             },
           );
         },
@@ -332,6 +352,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             controller: _controller,
             autofocus: _query.isEmpty,
             onChanged: _setQuery,
+            onSubmitted: (_) => _syncServerFilters(),
             decoration: InputDecoration(
               hintText: 'Cari foto, kreator, atau gear...',
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
