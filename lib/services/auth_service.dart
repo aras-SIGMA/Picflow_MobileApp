@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/user_model.dart';
 import '../utils/constants.dart';
+import 'api_exception.dart';
 import 'api_service.dart';
 import 'storage_service.dart';
 
@@ -74,6 +75,12 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    await storageService.deleteToken();
+    try {
+      await apiService.post(AppConstants.authLogout, auth: true);
+    } on ApiException {
+      // Server session cleanup is best-effort: local logout must still happen.
+    } finally {
+      await storageService.deleteToken();
+    }
   }
 }
