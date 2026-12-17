@@ -616,6 +616,29 @@ void main() {
     expect(photo.cameraMake, 'TECNO');
   });
 
+  test('PhotoModel.fromJson parses video fields and keeps legacy photos', () {
+    final video = PhotoModel.fromJson({
+      'id_photo': 1,
+      'title': 'City walk',
+      'image_url': 'https://res.cloudinary.com/poster.jpg',
+      'media_type': 'video',
+      'video_url': 'https://res.cloudinary.com/clip.mp4',
+      'duration': '12.34',
+    });
+    expect(video.isVideo, isTrue);
+    expect(video.videoUrl, 'https://res.cloudinary.com/clip.mp4');
+    expect(video.duration, 12.34);
+
+    final legacy = PhotoModel.fromJson({
+      'id_photo': 2,
+      'title': 'Portrait',
+      'image_url': 'https://res.cloudinary.com/photo.jpg',
+    });
+    expect(legacy.mediaType, 'image');
+    expect(legacy.isVideo, isFalse);
+    expect(legacy.videoUrl, isNull);
+  });
+
   test(
     'NetworkConnectionException provides clear adb reverse diagnostic advice',
     () {
