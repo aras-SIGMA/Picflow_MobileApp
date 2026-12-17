@@ -188,39 +188,43 @@ class ApiService {
   }
 
   Future<dynamic> put(String path, {dynamic body, bool auth = true}) async {
-    try {
-      final uri = _buildUri(path);
-      final headers = await _buildHeaders(auth: auth);
-      final payload = body != null ? jsonEncode(body) : null;
-      final response = await _client
-          .put(uri, headers: headers, body: payload)
-          .timeout(const Duration(seconds: 20));
-      return _processResponse(response);
-    } on SocketException catch (e) {
-      throw NetworkConnectionException(e.message);
-    } on http.ClientException catch (e) {
-      throw NetworkConnectionException(e.message);
-    } on TimeoutException {
-      throw NetworkConnectionException('Request timeout');
-    }
+    return _withRefresh(path, auth: auth, send: () async {
+      try {
+        final uri = _buildUri(path);
+        final headers = await _buildHeaders(auth: auth);
+        final payload = body != null ? jsonEncode(body) : null;
+        final response = await _client
+            .put(uri, headers: headers, body: payload)
+            .timeout(const Duration(seconds: 20));
+        return _processResponse(response);
+      } on SocketException catch (e) {
+        throw NetworkConnectionException(e.message);
+      } on http.ClientException catch (e) {
+        throw NetworkConnectionException(e.message);
+      } on TimeoutException {
+        throw NetworkConnectionException('Request timeout');
+      }
+    });
   }
 
   Future<dynamic> delete(String path, {dynamic body, bool auth = true}) async {
-    try {
-      final uri = _buildUri(path);
-      final headers = await _buildHeaders(auth: auth);
-      final payload = body != null ? jsonEncode(body) : null;
-      final response = await _client
-          .delete(uri, headers: headers, body: payload)
-          .timeout(const Duration(seconds: 15));
-      return _processResponse(response);
-    } on SocketException catch (e) {
-      throw NetworkConnectionException(e.message);
-    } on http.ClientException catch (e) {
-      throw NetworkConnectionException(e.message);
-    } on TimeoutException {
-      throw NetworkConnectionException('Request timeout');
-    }
+    return _withRefresh(path, auth: auth, send: () async {
+      try {
+        final uri = _buildUri(path);
+        final headers = await _buildHeaders(auth: auth);
+        final payload = body != null ? jsonEncode(body) : null;
+        final response = await _client
+            .delete(uri, headers: headers, body: payload)
+            .timeout(const Duration(seconds: 15));
+        return _processResponse(response);
+      } on SocketException catch (e) {
+        throw NetworkConnectionException(e.message);
+      } on http.ClientException catch (e) {
+        throw NetworkConnectionException(e.message);
+      } on TimeoutException {
+        throw NetworkConnectionException('Request timeout');
+      }
+    });
   }
 
   Future<dynamic> multipart(
@@ -230,31 +234,33 @@ class ApiService {
     List<http.MultipartFile>? files,
     bool auth = true,
   }) async {
-    try {
-      final uri = _buildUri(path);
-      final request = http.MultipartRequest(method, uri);
+    return _withRefresh(path, auth: auth, send: () async {
+      try {
+        final uri = _buildUri(path);
+        final request = http.MultipartRequest(method, uri);
 
-      final headers = await _buildHeaders(auth: auth, isJson: false);
-      request.headers.addAll(headers);
+        final headers = await _buildHeaders(auth: auth, isJson: false);
+        request.headers.addAll(headers);
 
-      if (fields != null) {
-        request.fields.addAll(fields);
+        if (fields != null) {
+          request.fields.addAll(fields);
+        }
+        if (files != null) {
+          request.files.addAll(files);
+        }
+
+        final streamedResponse = await _client
+            .send(request)
+            .timeout(const Duration(seconds: 60));
+        final response = await http.Response.fromStream(streamedResponse);
+        return _processResponse(response);
+      } on SocketException catch (e) {
+        throw NetworkConnectionException(e.message);
+      } on http.ClientException catch (e) {
+        throw NetworkConnectionException(e.message);
+      } on TimeoutException {
+        throw NetworkConnectionException('Upload timeout');
       }
-      if (files != null) {
-        request.files.addAll(files);
-      }
-
-      final streamedResponse = await _client
-          .send(request)
-          .timeout(const Duration(seconds: 60));
-      final response = await http.Response.fromStream(streamedResponse);
-      return _processResponse(response);
-    } on SocketException catch (e) {
-      throw NetworkConnectionException(e.message);
-    } on http.ClientException catch (e) {
-      throw NetworkConnectionException(e.message);
-    } on TimeoutException {
-      throw NetworkConnectionException('Upload timeout');
-    }
+    });
   }
 }
