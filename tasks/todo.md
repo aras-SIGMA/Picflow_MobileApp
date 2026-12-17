@@ -128,7 +128,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 
 ## Phase 5: Refresh token
 
-### [ ] Task 9: Daftarkan route `POST /auth/refresh` di backend
+### [x] Task 9: Daftarkan route `POST /auth/refresh` di backend
 **Description:** Daftarkan controller refresh yang sudah ada agar tidak 404.
 **Acceptance criteria:**
 - [ ] 200 `{ message: "Session refreshed" }` dengan cookie valid; 401 tanpa/kedaluwarsa.
@@ -138,7 +138,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `backend/routes/authRoutes.js`
 **Scope:** XS
 
-### [ ] Task 10: Refresh-and-retry sekali kali di `ApiService`
+### [x] Task 10: Refresh-and-retry sekali kali di `ApiService`
 **Description:** 401 memicu satu refresh lalu satu retry; SSE dikecualikan.
 **Acceptance criteria:**
 - [ ] Tepat satu refresh + satu retry per 401; kegagalan kedua melempar 401.
@@ -149,7 +149,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/services/api_service.dart`, `lib/services/auth_service.dart`, `lib/providers/auth_provider.dart`, `test/api_service_test.dart`
 **Scope:** M
 
-### [ ] Checkpoint 5
+### [x] Checkpoint 5
 - [ ] `npm test` dan `flutter test` lolos
 - [ ] Tidak ada retry loop pada 401 maupun SSE
 

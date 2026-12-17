@@ -47,12 +47,12 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 - [x] Hasil pencarian/urutan sama antara filter server dan fallback lokal.
 
 ### Phase 5: Refresh token
-- [ ] **Task 9** — Daftarkan route `POST /auth/refresh` di backend.
-- [ ] **Task 10** — Refresh-and-retry sekali kali di `ApiService` untuk 401.
+- [x] **Task 9** — Daftarkan route `POST /auth/refresh` di backend.
+- [x] **Task 10** — Refresh-and-retry sekali kali di `ApiService` untuk 401.
 
 **Checkpoint 5 (setelah Task 9–10)**
-- [ ] `npm test` dan `flutter test` lolos.
-- [ ] 401 memicu satu refresh + satu retry; tidak ada loop, SSE tidak ikut di-refresh.
+- [x] `npm test` dan `flutter test` lolos.
+- [x] 401 memicu satu refresh + satu retry; tidak ada loop, SSE tidak ikut di-refresh.
 
 ### Phase 6: Fitur besar (butuh keputusan / blocker)
 - [ ] **Task 11** — Video: schema & model backend. **[BLOCKED: keputusan produk]**
