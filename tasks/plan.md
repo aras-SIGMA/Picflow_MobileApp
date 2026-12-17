@@ -32,11 +32,11 @@ Rencana ini mencakup seluruh fitur yang masih akan diimplementasikan setelah ses
 - [x] Perubahan nama/bio/username dan avatar tampil setelah disimpan.
 
 ### Phase 3: Moderasi admin
-- [ ] **Task 6** — Kontrol moderasi admin untuk foto & komentar (+ audit kritik).
+- [x] **Task 6** — Kontrol moderasi admin untuk foto & komentar (+ audit kritik).
 
 **Checkpoint 3 (setelah Task 6)**
-- [ ] `flutter analyze` bersih, `flutter test` lolos.
-- [ ] Admin bisa menghapus foto/komentar orang lain; role biasa tidak melihat tombolnya.
+- [x] `flutter analyze` bersih, `flutter test` lolos.
+- [x] Admin bisa menghapus foto/komentar orang lain; role biasa tidak melihat tombolnya.
 
 ### Phase 4: Pencarian server-side
 - [ ] **Task 7** — Backend terima parameter `q`, `gear`, `sort` pada `GET /photos`.

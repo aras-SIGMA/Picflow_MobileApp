@@ -79,7 +79,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 
 ## Phase 3: Moderasi admin
 
-### [ ] Task 6: Kontrol moderasi admin untuk foto & komentar
+### [x] Task 6: Kontrol moderasi admin untuk foto & komentar
 **Description:** Tombol hapus admin pada detail foto dan komentar + audit kontrol kritik yang sudah ada.
 **Acceptance criteria:**
 - [ ] Tombol hanya muncul untuk `user.isAdmin`, ada dialog konfirmasi.
@@ -90,7 +90,7 @@ Verifikasi standar setiap task: `flutter analyze` + `flutter test` (Flutter), `n
 **Files:** `lib/screens/photo_detail/photo_detail_screen.dart`, `lib/widgets/comment_section.dart`, `lib/widgets/critique_section.dart`, `test/widget_test.dart`
 **Scope:** M
 
-### [ ] Checkpoint 3
+### [x] Checkpoint 3
 - [ ] `flutter analyze` bersih, `flutter test` lolos
 - [ ] Uji manual sebagai admin dan sebagai user biasa
 
