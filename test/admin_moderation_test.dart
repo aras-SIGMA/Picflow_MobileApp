@@ -31,6 +31,9 @@ class _ModerationPhotoService extends PhotoService {
     String feed = 'explore',
     dynamic categoryId,
     String? userId,
+    String? q,
+    String? gear,
+    String? sort,
   }) async {
     getPhotosCalls++;
     return const [_photo];

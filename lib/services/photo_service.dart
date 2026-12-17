@@ -35,6 +35,9 @@ class PhotoService {
     String feed = 'explore',
     dynamic categoryId,
     String? userId,
+    String? q,
+    String? gear,
+    String? sort,
   }) async {
     final queryParams = <String, dynamic>{'feed': feed};
 
@@ -46,6 +49,16 @@ class PhotoService {
 
     if (userId != null && userId.isNotEmpty) {
       queryParams['user_id'] = userId;
+    }
+
+    if (q != null && q.trim().isNotEmpty) {
+      queryParams['q'] = q.trim();
+    }
+    if (gear != null && gear.isNotEmpty && gear != 'all' && gear != 'Other') {
+      queryParams['gear'] = gear;
+    }
+    if (sort != null && sort.isNotEmpty && sort != 'latest') {
+      queryParams['sort'] = sort;
     }
 
     final response = await apiService.get(
